@@ -168,17 +168,17 @@
             <input id="buyerName" type="text" autocomplete="name" placeholder="Seu nome completo" minlength="2" maxlength="120" required style="width:100%;padding:13px;border:1px solid #c4b491;border-radius:8px;background:#fff;box-sizing:border-box;">
           </div>
           <div class="premium-login-field">
-            <label for="buyerEmail" style="display:block;margin-bottom:6px;">E-mail para receber seu acesso ao curso</label>
+            <label for="buyerEmail" style="display:block;margin-bottom:6px;">Seu e-mail de identificação</label>
             <input id="buyerEmail" type="email" autocomplete="email" placeholder="seu@email.com" required style="width:100%;padding:13px;border:1px solid #c4b491;border-radius:8px;background:#fff;box-sizing:border-box;">
           </div>
-          <small style="color:#526354;">Informe um e-mail válido: após a aprovação do pagamento, tentaremos enviar um convite para você definir sua senha e acessar a área do aluno. Confira também a caixa de spam.</small>
+          <small style="color:#526354;">Informe seu e-mail corretamente. Após a aprovação, você poderá criar sua senha diretamente neste site, sem depender de mensagens de e-mail.</small>
         </div>
 
         <div class="legion-access-info" role="note" style="display:flex;align-items:flex-start;gap:12px;padding:14px 15px;margin:0 0 17px;border:1px solid #c8b785;border-radius:10px;background:#f4f1e5;color:#264432;">
-          <span aria-hidden="true" style="font-size:22px;line-height:1;">✉</span>
+          <span aria-hidden="true" style="font-size:22px;line-height:1;">✓</span>
           <div>
-            <strong style="display:block;font-size:13px;margin-bottom:5px;color:#25432e;">Como recebo meu acesso?</strong>
-            <p style="margin:0;font-size:12px;line-height:1.65;color:#4e6253;">Assim que o pagamento for aprovado, tentaremos enviar um e-mail com o link para <strong>criar sua senha</strong> e entrar na <strong>área do aluno</strong>. Confira também o spam. Se o convite não chegar, você poderá usar a opção de cadastro após a compra.</p>
+            <strong style="display:block;font-size:13px;margin-bottom:5px;color:#25432e;">Como acesso meu curso?</strong>
+            <p style="margin:0;font-size:12px;line-height:1.65;color:#4e6253;">Após pagar, volte a esta página <strong>no mesmo navegador</strong>. Quando o Mercado Pago aprovar, aparecerá a opção de <strong>criar sua senha aqui mesmo</strong>, sem precisar receber um e-mail. Se já tiver conta, basta entrar.</p>
           </div>
         </div>
 
@@ -195,11 +195,21 @@
 
         <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div>
 
-        <div id="checkoutAfterPayment" hidden style="padding:16px;border:1px solid #b9a16f;background:#f6ecdc;border-radius:10px;margin-top:15px;">
-          <strong style="color:#21382b;">Próximo passo: acesse seu e-mail</strong>
-          <p style="font-size:13px;line-height:1.6;color:#526354;">Depois da confirmação do pagamento, solicitaremos o envio de um e-mail para você criar sua senha e acessar a área do aluno. Verifique a caixa de entrada e o spam. Se já tiver conta, basta entrar. Caso o convite não chegue, você poderá criar seu acesso com o mesmo e-mail usado na compra.</p>
-          <a id="registerAfterPayment" class="checkout-pay-button" style="display:block;text-align:center;text-decoration:none;padding:13px;" href="cadastro.html">Criar minha conta →</a>
+        <div id="checkoutAfterPayment" hidden style="padding:20px;border:1px solid #b9a16f;background:#f6ecdc;border-radius:10px;margin-top:15px;">
+          <strong id="checkoutAfterPaymentHeading" style="display:block;color:#21382b;font-size:19px;">Verificando sua compra...</strong>
+          <p id="checkoutAfterPaymentInstructions" style="font-size:13px;line-height:1.6;color:#526354;">Aguarde a confirmação do Mercado Pago para continuar.</p>
+          <form id="checkoutCreatePasswordForm" hidden style="display:grid;gap:12px;margin-top:15px;">
+            <label for="checkoutNewPassword" style="font-size:13px;color:#294534;font-weight:700;">Crie sua senha (mínimo 10 caracteres)</label>
+            <input id="checkoutNewPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="Nova senha" style="padding:13px;border:1px solid #b9a16f;border-radius:8px;background:#fff;color:#21382b;">
+            <label for="checkoutConfirmPassword" style="font-size:13px;color:#294534;font-weight:700;">Confirme sua senha</label>
+            <input id="checkoutConfirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="Repita a nova senha" style="padding:13px;border:1px solid #b9a16f;border-radius:8px;background:#fff;color:#21382b;">
+            <button id="checkoutSetPasswordButton" type="submit" class="checkout-pay-button">Criar conta e acessar o curso →</button>
+            <p id="checkoutPasswordStatus" role="status" aria-live="polite" style="font-size:12px;color:#294534;margin:0;"></p>
+          </form>
+          <p id="checkoutExistingAccount" hidden style="color:#294534;font-size:13px;">Se você já possui uma conta, faça login para acessar o curso.</p>
+          <p id="checkoutNoLocalProof" hidden style="color:#8f4b29;font-size:13px;">Para criar senha sem e-mail, é necessário usar o mesmo navegador em que a compra começou. Se você perdeu o acesso ao navegador, entre em contato com o suporte da Legion Academy.</p>
           <a id="loginAfterPayment" href="login.html" style="display:block;text-align:center;margin-top:14px;color:#244632;">Já tenho conta — Entrar</a>
+          <a id="registerAfterPayment" href="cadastro.html" hidden>Cadastro com confirmação por e-mail</a>
         </div>
 
         <noscript><p>Ative o JavaScript para fazer login e concluir o pagamento.</p></noscript>
@@ -303,7 +313,7 @@
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/checkout.js?v=10"></script>
+  <script src="js/checkout.js?v=11"></script>
 
 </body>
 
