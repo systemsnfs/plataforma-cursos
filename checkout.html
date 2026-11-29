@@ -168,10 +168,18 @@
             <input id="buyerName" type="text" autocomplete="name" placeholder="Seu nome completo" minlength="2" maxlength="120" required style="width:100%;padding:13px;border:1px solid #c4b491;border-radius:8px;background:#fff;box-sizing:border-box;">
           </div>
           <div class="premium-login-field">
-            <label for="buyerEmail" style="display:block;margin-bottom:6px;">E-mail para criar sua conta após a compra</label>
+            <label for="buyerEmail" style="display:block;margin-bottom:6px;">E-mail para receber seu acesso ao curso</label>
             <input id="buyerEmail" type="email" autocomplete="email" placeholder="seu@email.com" required style="width:100%;padding:13px;border:1px solid #c4b491;border-radius:8px;background:#fff;box-sizing:border-box;">
           </div>
-          <small style="color:#526354;">Use um e-mail que você possa confirmar. Após o pagamento, ele será utilizado para liberar seu acesso.</small>
+          <small style="color:#526354;">Informe um e-mail válido: após a aprovação do pagamento, tentaremos enviar um convite para você definir sua senha e acessar a área do aluno. Confira também a caixa de spam.</small>
+        </div>
+
+        <div class="legion-access-info" role="note" style="display:flex;align-items:flex-start;gap:12px;padding:14px 15px;margin:0 0 17px;border:1px solid #c8b785;border-radius:10px;background:#f4f1e5;color:#264432;">
+          <span aria-hidden="true" style="font-size:22px;line-height:1;">✉</span>
+          <div>
+            <strong style="display:block;font-size:13px;margin-bottom:5px;color:#25432e;">Como recebo meu acesso?</strong>
+            <p style="margin:0;font-size:12px;line-height:1.65;color:#4e6253;">Assim que o pagamento for aprovado, tentaremos enviar um e-mail com o link para <strong>criar sua senha</strong> e entrar na <strong>área do aluno</strong>. Confira também o spam. Se o convite não chegar, você poderá usar a opção de cadastro após a compra.</p>
+          </div>
         </div>
 
         <button
@@ -188,8 +196,8 @@
         <div id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></div>
 
         <div id="checkoutAfterPayment" hidden style="padding:16px;border:1px solid #b9a16f;background:#f6ecdc;border-radius:10px;margin-top:15px;">
-          <strong style="color:#21382b;">Próximo passo: crie seu acesso</strong>
-          <p style="font-size:13px;line-height:1.5;color:#526354;">Use o mesmo e-mail informado no pagamento. A matrícula será liberada quando o Mercado Pago confirmar a aprovação.</p>
+          <strong style="color:#21382b;">Próximo passo: acesse seu e-mail</strong>
+          <p style="font-size:13px;line-height:1.6;color:#526354;">Depois da confirmação do pagamento, solicitaremos o envio de um e-mail para você criar sua senha e acessar a área do aluno. Verifique a caixa de entrada e o spam. Se já tiver conta, basta entrar. Caso o convite não chegue, você poderá criar seu acesso com o mesmo e-mail usado na compra.</p>
           <a id="registerAfterPayment" class="checkout-pay-button" style="display:block;text-align:center;text-decoration:none;padding:13px;" href="cadastro.html">Criar minha conta →</a>
           <a id="loginAfterPayment" href="login.html" style="display:block;text-align:center;margin-top:14px;color:#244632;">Já tenho conta — Entrar</a>
         </div>
