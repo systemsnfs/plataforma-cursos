@@ -35,3 +35,19 @@ Não colocar `/plataforma-cursos` no destino CNAME; não criar registros curinga
 Documentação:
 - https://docs.github.com/pt/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 - https://registro.br/tecnologia/caracteristicas-tecnicas/
+
+## Compatibilidade de Edge Functions preparada (29/11/2026)
+- Foram implantadas no Supabase **original** versões que aceitam tanto `https://systemsnfs.github.io` como `https://www.missaolegiao.com.br` no controle de origem/CORS, sem permitir origem arbitrária:
+  - `create-payment` v16; retorno de checkout escolhido com base na origem;
+  - `payment-onboarding` v4;
+  - `checkout-create-account` v2;
+  - `claim-purchases` v9;
+  - `admin-users` v10; redirecionamento de convite escolhido pela origem;
+  - `contact-submit` v7;
+  - `telegram-access` v11.
+- O código versionado para auditoria está em `supabase/domain-ready/{slug}/index.ts` nesta branch.
+- Foi verificado via Supabase que as sete versões estão `ACTIVE`. O teste HTTP externo de CORS foi **inconclusivo** no ambiente de execução por falta de resolução de DNS. Homologar em navegador antes de publicar o domínio.
+- Os segredos privados permanecem inalterados. `MP_ACCESS_TOKEN_TEST` continua sendo o token utilizado: **nenhum pagamento real foi ativado**.
+- **Pendente obrigatória:** adicionar os novos endereços de autenticação do Supabase, incluindo `https://www.missaolegiao.com.br/nova-senha.html` e `https://www.missaolegiao.com.br/definir-senha.html`. A conexão disponível não oferece alteração dessas configurações.
+- **Pendente obrigatória:** alterar GitHub Pages → Settings → Pages → Custom domain para `www.missaolegiao.com.br` e efetivar `CNAME` na branch publicada `main`. O conector GitHub atual não dispõe de ação de gestão de Pages. **Não publicar CNAME prematuramente**: isso pode redirecionar visitantes e interromper links de recuperação.
+- Os registros DNS foram revisados por screenshot enviado pela proprietária: CNAME de `www` para `systemsnfs.github.io` e quatro registros A válidos para o domínio raiz.
