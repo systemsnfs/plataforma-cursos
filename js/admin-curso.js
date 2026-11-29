@@ -1240,16 +1240,7 @@ async function uploadLessonPdf() {
   }
 
 
-  const {
-    data
-  } = sbA.storage
-    .from("materiais")
-    .getPublicUrl(
-      filePath
-    );
-
-
-  return data.publicUrl;
+  return "storage://materiais/" + filePath;
 
 }
 
@@ -1343,7 +1334,7 @@ async function uploadLessonVideo(file = lessonVideo?.files?.[0], reportProgress 
     });
     if (error) throw error;
   }
-  return sbA.storage.from("videos").getPublicUrl(path).data.publicUrl;
+  return "storage://videos/" + path;
 }
 
 /* =====================================
@@ -1610,7 +1601,7 @@ async function uploadEditedLessonPdf(file) {
     upsert:false
   });
   if (error) throw error;
-  return sbA.storage.from("materiais").getPublicUrl(path).data.publicUrl;
+  return "storage://materiais/" + path;
 }
 
 /* EXCLUIR SOMENTE O PDF SEM APAGAR A AULA */
@@ -1652,6 +1643,10 @@ $("#removeLessonPdf")?.addEventListener("click", async () => {
 
     let storagePath = null;
     try {
+      if (lesson.material_url.startsWith("storage://materiais/")) {
+        const candidate = lesson.material_url.slice("storage://materiais/".length);
+        if (candidate.startsWith(courseId + "/") && !candidate.includes("..")) storagePath = candidate;
+      } else {
       const url = new URL(lesson.material_url);
       const projectHost = new URL(SUPABASE_URL).hostname;
       const storageHost = projectHost.replace(".supabase.co", ".storage.supabase.co");
@@ -1659,6 +1654,7 @@ $("#removeLessonPdf")?.addEventListener("click", async () => {
       if ((url.hostname === projectHost || url.hostname === storageHost) && url.pathname.startsWith(prefix)) {
         const path = decodeURIComponent(url.pathname.slice(prefix.length));
         if (path.startsWith(courseId + "/") && !path.includes("..")) storagePath = path;
+      }
       }
     } catch (_) { /* PDF externo: desvincula mas não o apaga */ }
 
@@ -1738,6 +1734,10 @@ removeLessonVideoButton?.addEventListener("click", async () => {
     // URLs externas (YouTube, outros serviços) nunca são excluídas.
     let storagePath = null;
     try {
+      if (lesson.video_url.startsWith("storage://videos/")) {
+        const candidate = lesson.video_url.slice("storage://videos/".length);
+        if (candidate.startsWith(courseId + "/") && !candidate.includes("..")) storagePath = candidate;
+      } else {
       const url = new URL(lesson.video_url);
       const projectHost = new URL(SUPABASE_URL).hostname;
       const storageHost = projectHost.replace(".supabase.co", ".storage.supabase.co");
@@ -1745,6 +1745,7 @@ removeLessonVideoButton?.addEventListener("click", async () => {
       if ((url.hostname === projectHost || url.hostname === storageHost) && url.pathname.startsWith(prefix)) {
         const candidate = decodeURIComponent(url.pathname.slice(prefix.length));
         if (candidate.startsWith(courseId + "/") && !candidate.includes("..")) storagePath = candidate;
+      }
       }
     } catch (_) { /* URL externa ou inválida: apenas desvinculada */ }
 
