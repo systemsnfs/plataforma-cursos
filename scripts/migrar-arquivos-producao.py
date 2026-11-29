@@ -219,6 +219,18 @@ def main():
     if not args.transfer:
         print("Modo inventário: nada foi enviado ou apagado.")
         return
+    # O plano Free contabiliza Storage no conjunto da organização.
+    # Como os dois projetos estão na mesma organização, copiar antes de
+    # remover aumenta o uso combinado, mesmo após comprimir.
+    # Por segurança, a transferência só é liberada após uma revisão humana
+    # documentada da cota (ou mudança de organização/plano autorizada).
+    if os.environ.get("LEGION_QUOTA_REVIEW_APPROVED") != "yes":
+        raise RuntimeError(
+            "Upload BLOQUEADO: os dois projetos estão na mesma organização "
+            "e o armazenamento existente excede a cota Free de 1 GB. "
+            "Não remova arquivos antigos. Resolva a cota/isolamento "
+            "antes de autorizar a sobreposição temporária."
+        )
     prod_key = require_key("SUPABASE_PROD_SERVICE_ROLE_KEY")
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         raise RuntimeError("ffmpeg e ffprobe são obrigatórios")
