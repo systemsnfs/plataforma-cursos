@@ -149,12 +149,39 @@ async function load() {
     coursesResult.data || []
   );
 
+  // O e-mail fica em auth.users: buscar somente pela Edge Function
+  // autenticada e restrita a administradores (sem expor auth.users ao público).
+  let studentEmails = {};
+  if ($("#students")) {
+    try {
+      const { data: { session } } = await adminSb.auth.getSession();
+      if (!session?.access_token) throw new Error("Sessão expirada");
+      const response = await fetch(SUPABASE_URL + "/functions/v1/admin-users", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + session.access_token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ action: "list" })
+      });
+      if (!response.ok) throw new Error("Não foi possível consultar os e-mails");
+      const result = await response.json();
+      studentEmails = Object.fromEntries(
+        (result.users || []).map(account => [account.id, account.email || ""])
+      );
+    } catch (error) {
+      console.warn("E-mails dos alunos indisponíveis:", error);
+    }
+  }
+
   renderStudents(
     studentsResult.data || [],
     coursesResult.data || [],
     enrollmentsResult.data || [],
     payments,
-    telegramOverrides
+    telegramOverrides,
+    studentEmails
   );
 
   addCourseButtons();
@@ -331,7 +358,7 @@ function hasStudentTelegramAccess(student, enrollments, payments, overrides = []
     p.status === "approved" && p.telegram_addon === true && activeIds.has(p.course_id));
 }
 
-function renderStudents(studentsData, coursesData = [], enrollmentsData = [], paymentsData = [], overrideData = []) {
+function renderStudents(studentsData, coursesData = [], enrollmentsData = [], paymentsData = [], overrideData = [], studentEmails = {}) {
 
   const students = $("#students");
 
@@ -400,6 +427,9 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
                 <strong>
                   ${escapeHtml(name)}
                 </strong>
+                <small class="legion-student-email" style="display:block;margin-top:4px;font-size:12px;color:#d7e0d6;overflow-wrap:anywhere">
+                  ${escapeHtml(studentEmails[student.id] || "E-mail indisponível")}
+                </small>
 
                 <div class="
                   student-status
