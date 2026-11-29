@@ -592,6 +592,10 @@ async function telegramAccessRequest(action) {
 // O servidor calcula o valor e valida a matrícula antes de criar o pedido no Mercado Pago.
 let startingTelegramUpgrade = false;
 async function buyTelegramLater() {
+  if (location.protocol !== "https:") {
+    alert("Para sua segurança, acesse a Legion Academy com https:// antes de realizar a compra.");
+    return;
+  }
   if (startingTelegramUpgrade) return;
   const button = document.getElementById("buyTelegramLater");
   if (!button) return;
