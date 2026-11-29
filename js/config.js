@@ -1,4 +1,4 @@
-// PREENCHA antes de publicar.
-// Use somente a chave pública/anon do Supabase neste arquivo.
-const SUPABASE_URL = "https://vfbwdcdzfuupdsnlxhds.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_gLPkzPZESSmuY6TNneeWSA_VIXDZvTR";
+// Configuração do ambiente de produção — ainda não publicado.
+// Apenas chaves públicas podem aparecer neste arquivo.
+const SUPABASE_URL = "https://mfporwyuwdgtrhoakrej.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_PpCl2vyWEb0VSe7aE93W7g_ko5Pd04R";
