@@ -48,3 +48,19 @@ Este documento registra as etapas pendentes para uma implantação isolada e seg
 - Os scripts `js/aula.js` e `js/admin-curso.js` da ramificação de produção foram revisados quanto à sintaxe JavaScript.
 - Buckets privados dependem de políticas RLS e de URLs assinadas; não funcionam com links `/object/public/`.
 - É necessário criar e validar a conta de administradora antes de homologar upload/download.
+
+## Primeira conta administrativa (29/11/2026)
+- E-mail autorizado para a primeira conta de produção: `naysantana98@icloud.com` (mesmo e-mail que possui papel `admin` no ambiente de teste).
+- Autorização de cadastro e tabela privada de e-mails permitidos válida por 30 dias a partir da criação.
+- A confirmação de posse do e-mail é obrigatória antes da promoção para o papel `admin`; a função privada trata confirmação inicial e posterior.
+- A conta de produção **ainda não existe**; zero usuários e zero administradores confirmados.
+- Página de ativação `ativar-admin.html` preparada SOMENTE na ramificação `producao-preparacao`. Não está publicada.
+- Antes de usar a página, publicar um segundo site e definir a URL de redirecionamento do Supabase Auth para o novo endereço. Verificar entrega de e-mail/SMTP (o remetente de testes não foi migrado).
+- Depois de confirmar a conta, testar login, consulta RLS e perfil `admin` no Supabase de produção.
+
+## Capacidade do Storage e migração de arquivos
+- Inventário do ambiente de testes: 30 vídeos (aprox. **1226,6 MiB**) e 9 materiais (aprox. 1 MiB).
+- Destes, **25 vídeos referenciados** pelas aulas ou pelo vídeo principal representam aprox. **1022,6 MiB**; outros 5 (204 MiB) não são referenciados e podem ser ignorados na migração depois de validar.
+- O plano gratuito informa **1 GB de franquia de armazenamento de arquivos**. Mesmo somente os vídeos em uso estão acima/na margem desta franquia. Não migrar automaticamente nem publicar até resolver o tamanho.
+- Alternativas: reduzir tamanho dos vídeos sem perda de conteúdo, hospedagem externa com proteção de acesso, ou upgrade explicitamente autorizado. Não fazer upgrade sem autorização.
+- Os bytes dos vídeos não foram transferidos. Os dados `video_url` e `material_url` importados continuam `NULL` por segurança.
