@@ -279,8 +279,12 @@ if (registerForm) {
 
     if (error) {
 
-      message.textContent =
-        error.message;
+      const detail = String(error.message || "");
+      if (/LEGION_PURCHASE_REQUIRED|database error saving new user/i.test(detail)) {
+        message.textContent = "O cadastro é exclusivo para quem já comprou um curso e teve o pagamento aprovado. Utilize o mesmo e-mail informado na compra. Se você recebeu um convite, abra o link enviado por e-mail.";
+      } else {
+        message.textContent = detail || "Não foi possível criar sua conta.";
+      }
 
       return;
 
