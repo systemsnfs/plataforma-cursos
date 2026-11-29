@@ -64,3 +64,14 @@ Este documento registra as etapas pendentes para uma implantação isolada e seg
 - O plano gratuito informa **1 GB de franquia de armazenamento de arquivos**. Mesmo somente os vídeos em uso estão acima/na margem desta franquia. Não migrar automaticamente nem publicar até resolver o tamanho.
 - Alternativas: reduzir tamanho dos vídeos sem perda de conteúdo, hospedagem externa com proteção de acesso, ou upgrade explicitamente autorizado. Não fazer upgrade sem autorização.
 - Os bytes dos vídeos não foram transferidos. Os dados `video_url` e `material_url` importados continuam `NULL` por segurança.
+
+## Transferência exclusiva para produção — decisão da proprietária
+- A proprietária autorizou **mover todos os arquivos exclusivamente para produção**, desde que sejam copiados e verificados **antes** de excluir qualquer original e **sem contratar plano pago**.
+- Inventário conferido em 29/11/2026: **39 objetos**, **1.287.226.756 bytes** em testes (30 vídeos com **1.286.225.651 bytes**, 9 materiais com **1.001.105 bytes**). Produção: zero objetos.
+- O plano Free inclui **1 GB de Storage para a organização** e ambos os projetos estão na mesma organização. A sobreposição das cópias de teste + produção ultrapassaria ainda mais essa franquia, mesmo comprimindo os vídeos.
+- Por isso **não** foi iniciado upload, exclusão ou mudança de plano.
+- Foi preparado um script de migração em `scripts/migrar-arquivos-producao.py` na ramificação `producao-preparacao`. Ele inventaria, prepara compactação, valida tamanho e hash SHA-256 de cada transferência; **não exclui nenhum original**. O upload é bloqueado por padrão até a cota/organização ser revisada e explicitamente liberada.
+- Para usar o script é necessário ambiente com acesso à Internet e ffmpeg, além das credenciais `service_role` dos dois projetos **passadas por variáveis de ambiente**, nunca registradas no código ou enviadas em chat.
+- Sem upload efetuado, os vídeos e PDFs em produção permanecem vazios e os conteúdos continuam despublicados.
+- Caminho seguro sem pagamento: se viável, colocar produção em **outra organização gratuita** com cota própria, compactar para abaixo de 1 GB, copiar/verificar a produção e só então apagar os arquivos do projeto de teste. A transferência entre organizações requer validação de elegibilidade e recursos do Supabase e não foi feita automaticamente.
+- A alternativa de staging temporário externo exigiria permitir excluir os arquivos de teste após verificar uma cópia externa, mas **antes** de concluir o upload na produção; isso não atende à exigência atual de verificação da cópia na produção, portanto não foi executado.
