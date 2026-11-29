@@ -258,17 +258,23 @@ async function initLesson() {
     allLessons.length;
 
 
+  // Arquivos privados usam URL assinada de curta duração. A assinatura
+  // só é concedida pelo Storage quando a matrícula ativa passa pela RLS.
+  const resolvedVideoUrl = await resolvePrivateLessonAsset(lesson.video_url, "videos");
+  const resolvedMaterialUrl = await resolvePrivateLessonAsset(lesson.material_url, "materiais");
+  const isPrivateVideo = typeof lesson.video_url === "string" && lesson.video_url.startsWith("storage://videos/");
+
   /* =====================================
      MATERIAL
   ===================================== */
 
   const materialButton =
-    lesson.material_url
+    resolvedMaterialUrl
       ? `
         <a
           class="premium-material-btn"
           href="${escapeAttr(
-            lesson.material_url
+            resolvedMaterialUrl
           )}"
           target="_blank"
           rel="noopener noreferrer"
@@ -367,31 +373,22 @@ async function initLesson() {
     <!-- CONTEÚDO DA AULA -->
 
 ${
-  lesson.video_url
+  resolvedVideoUrl
     ? `
         <div class="premium-video-card">
 
           <div class="premium-video">
 
-            <iframe
-              src="${escapeAttr(lesson.video_url)}"
-              title="${escapeAttr(lesson.title)}"
-              allow="
-                accelerometer;
-                autoplay;
-                clipboard-write;
-                encrypted-media;
-                gyroscope;
-                picture-in-picture
-              "
-              allowfullscreen
-            ></iframe>
+            ${isPrivateVideo
+              ? `<video controls playsinline preload="metadata" controlsList="nodownload" style="width:100%;height:100%;max-height:580px;background:#0e1510;border-radius:8px;" src="${escapeAttr(resolvedVideoUrl)}"></video>`
+              : `<iframe src="${escapeAttr(resolvedVideoUrl)}" title="${escapeAttr(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            }
 
           </div>
 
 
           ${
-            lesson.material_url
+            resolvedMaterialUrl
               ? `
                   <div class="premium-video-footer">
 
@@ -416,7 +413,7 @@ ${
 
         </div>
       `
-    : lesson.material_url
+    : resolvedMaterialUrl
       ? `
           <div class="premium-material-only">
 
@@ -608,6 +605,32 @@ ${
   await initLessonDiscussion(lesson.id);
 }
 
+
+// Caminhos da produção no formato storage://bucket/pasta/arquivo.
+// URLs externas são preservadas somente quando não apontam para o Supabase antigo.
+async function resolvePrivateLessonAsset(value, expectedBucket) {
+  if (!value || typeof value !== "string") return null;
+  const prefix = "storage://" + expectedBucket + "/";
+  if (value.startsWith(prefix)) {
+    const path = value.slice(prefix.length);
+    if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp4|webm|mov|pdf)$/i.test(path)) return null;
+    const {data,error}=await sb2.storage.from(expectedBucket).createSignedUrl(path,3600);
+    if (error || !data?.signedUrl) {
+      console.warn("Arquivo privado indisponível:",error?.message || path);
+      return null;
+    }
+    return data.signedUrl;
+  }
+  try {
+    const u=new URL(value);
+    if (u.protocol!=="https:") return null;
+    if (u.hostname.endsWith(".supabase.co") || u.hostname.endsWith(".storage.supabase.co")) {
+      // Não usar arquivos do Supabase de testes no site de produção.
+      return null;
+    }
+    return u.href;
+  } catch { return null; }
+}
 
 /* =====================================
    FUNDO DO CABEÇALHO DA AULA
