@@ -223,7 +223,7 @@ function showReturn() {
     if (courseId) qp.set("course_id", courseId);
     if (params.get("pedido")) qp.set("pedido", params.get("pedido"));
     if (registerAfterPayment) registerAfterPayment.href = "cadastro.html?" + qp.toString();
-    loginAfterPayment.href = "login.html?" + qp.toString();
+    if (loginAfterPayment) loginAfterPayment.href = "login.html?" + qp.toString();
     void confirmPaidCheckout();
   } else if (status === "pendente") {
     checkoutMessage.textContent = "Pagamento pendente. Aguarde a aprovação antes de criar sua conta.";
