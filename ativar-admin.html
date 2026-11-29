@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ativar administração | Legion Academy — Produção</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#101b17,#203a2d);color:#f1f5f0;display:grid;place-items:center;padding:24px}
+main{width:min(480px,100%);background:#15261f;border:1px solid #56715d55;border-radius:20px;padding:28px;box-shadow:0 20px 80px #0004}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center}header strong{letter-spacing:.07em;color:#e5c88c}
+small.tag{background:#315342;color:#e8ffec;border-radius:999px;padding:6px 10px;font-weight:700;white-space:nowrap}
+h1{font-size:1.55rem;margin:27px 0 12px}p{line-height:1.6;color:#c5d5c7}label{display:block;font-weight:600;font-size:.9rem;margin:15px 0 6px}
+input{display:block;width:100%;background:#0e1b15;color:#fff;border:1px solid #607365;border-radius:9px;padding:13px;font-size:1rem}
+button{background:#d5be83;color:#172619;font-weight:750;border:0;border-radius:9px;padding:14px;width:100%;margin-top:19px;cursor:pointer}
+button[disabled]{opacity:.55;cursor:wait}hr{border:0;border-top:1px solid #45604c;margin:25px 0}
+#status{min-height:22px;font-size:.93rem;white-space:pre-line;margin-top:15px}a{color:#f5d79b}
+</style>
+</head>
+<body>
+<main>
+<header><strong>◇ LEGION ACADEMY</strong><small class="tag">PRODUÇÃO • CONFIGURAÇÃO</small></header>
+<h1>Ativar conta administrativa</h1>
+<p>Este cadastro é restrito ao e-mail previamente autorizado no Supabase de produção. A conta administrativa só será liberada depois da confirmação por e-mail.</p>
+<form id="activate">
+<label for="email">E-mail autorizado</label>
+<input id="email" type="email" autocomplete="email" required placeholder="seu-email@exemplo.com">
+<label for="password">Crie uma senha (mínimo de 12 caracteres)</label>
+<input id="password" type="password" autocomplete="new-password" minlength="12" required>
+<label for="confirmation">Confirme a senha</label>
+<input id="confirmation" type="password" autocomplete="new-password" minlength="12" required>
+<button type="submit" id="create">Solicitar ativação</button>
+</form>
+<hr>
+<form id="verify">
+<p>Já confirmou o e-mail? Entre para verificar se sua permissão administrativa foi ativada.</p>
+<label for="loginEmail">E-mail</label>
+<input id="loginEmail" type="email" autocomplete="username" required>
+<label for="loginPassword">Senha</label>
+<input id="loginPassword" type="password" autocomplete="current-password" required>
+<button type="submit" id="login">Verificar minha conta</button>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+<p style="font-size:.82rem">Esta página pertence à preparação da produção. Pagamentos reais e cursos ainda não estão liberados.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script>
+"use strict";
+const statusBox=document.getElementById("status");
+const supaProduction=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const expectedHost="mfporwyuwdgtrhoakrej.supabase.co";
+if(new URL(SUPABASE_URL).hostname!==expectedHost){
+  statusBox.textContent="Configuração incorreta: esta página só funciona no ambiente de produção.";
+  for(const b of document.querySelectorAll("button"))b.disabled=true;
+}
+function show(text){statusBox.textContent=text;}
+document.getElementById("activate").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  const password=document.getElementById("password").value;
+  const confirmation=document.getElementById("confirmation").value;
+  if(password!==confirmation){show("As senhas não coincidem.");return;}
+  const button=document.getElementById("create");button.disabled=true;
+  show("Verificando solicitação...");
+  try{
+    const {error}=await supaProduction.auth.signUp({
+      email,password,
+      options:{emailRedirectTo:window.location.origin+window.location.pathname}
+    });
+    if(error)throw error;
+    show("Se o e-mail estiver autorizado e a solicitação for aceita, você receberá uma mensagem para confirmar a conta. Depois da confirmação, entre no formulário abaixo para verificar a permissão.");
+  }catch(err){
+    show("Não foi possível solicitar ativação: "+(err?.message||"erro desconhecido"));
+  }finally{button.disabled=false;}
+});
+document.getElementById("verify").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const button=document.getElementById("login");button.disabled=true;
+  show("Verificando...");
+  try{
+    const email=document.getElementById("loginEmail").value.trim();
+    const password=document.getElementById("loginPassword").value;
+    const {data,error}=await supaProduction.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    const id=data.user?.id;
+    if(!id)throw new Error("Sessão inválida.");
+    const {data:profile,error:profileError}=await supaProduction.from("profiles").select("role,active").eq("id",id).single();
+    if(profileError)throw profileError;
+    show(profile?.role==="admin"&&profile?.active===true
+      ?"Conta administrativa da PRODUÇÃO ativada! Acesse o painel quando o segundo site estiver publicado."
+      :"Conta autenticada, mas a permissão administrativa ainda não foi liberada. Confirme o e-mail cadastrado.");
+  }catch(err){
+    show("Não foi possível validar a conta: "+(err?.message||"erro desconhecido"));
+  }finally{button.disabled=false;}
+});
+</script>
+</body>
+</html>
