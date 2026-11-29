@@ -43,6 +43,31 @@ function updateCheckoutTotal() {
     : "Clique para adicionar ao seu curso";
 }
 
+async function confirmPaidCheckout() {
+  const paymentId = params.get("pedido");
+  if (!paymentId || !/^[a-f0-9-]{36}$/i.test(paymentId)) return;
+  checkoutMessage.textContent = "Verificando aprovação do pagamento e preparando o acesso...";
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/payment-onboarding", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify({ payment_id: paymentId })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Falha na verificação.");
+    if (!result.confirmed) {
+      checkoutMessage.textContent = "Pedido recebido! O Mercado Pago ainda não confirmou a aprovação. Após a confirmação, seu acesso será preparado. Você pode tentar novamente atualizando esta página.";
+      return;
+    }
+    checkoutMessage.textContent = result.invitation_sent
+      ? "Pagamento confirmado! Enviamos um convite ao e-mail usado na compra. Abra a mensagem para definir sua senha e entrar na Legion Academy. Confira também o spam."
+      : "Pagamento confirmado! Se você já possui conta, basta entrar com o mesmo e-mail da compra. Caso ainda não tenha recebido o convite para definir a senha, confira o spam ou utilize o cadastro abaixo.";
+  } catch(error) {
+    console.warn("Falha ao confirmar o pedido no retorno:", error);
+    checkoutMessage.textContent = "Recebemos o retorno da compra, mas ainda não conseguimos validar o pagamento para criar seu acesso. Atualize esta página mais tarde ou utilize o cadastro com o mesmo e-mail da compra.";
+  }
+}
+
 function showReturn() {
   const status = params.get("retorno");
   if (!status) return;
@@ -55,7 +80,7 @@ function showReturn() {
     if (params.get("pedido")) qp.set("pedido", params.get("pedido"));
     registerAfterPayment.href = "cadastro.html?" + qp.toString();
     loginAfterPayment.href = "login.html?" + qp.toString();
-    checkoutMessage.textContent = "Retorno do pagamento recebido. Crie sua conta com o MESMO e-mail informado na compra. O acesso só será liberado após a confirmação do Mercado Pago.";
+    void confirmPaidCheckout();
   } else if (status === "pendente") {
     checkoutMessage.textContent = "Pagamento pendente. Aguarde a aprovação antes de criar sua conta.";
     payButton.disabled = true;
