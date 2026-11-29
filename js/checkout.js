@@ -59,14 +59,91 @@ async function confirmPaidCheckout() {
       checkoutMessage.textContent = "Pedido recebido! O Mercado Pago ainda não confirmou a aprovação. Após a confirmação, seu acesso será preparado. Você pode tentar novamente atualizando esta página.";
       return;
     }
-    checkoutMessage.textContent = result.invitation_sent
-      ? "Pagamento confirmado! Enviamos um convite ao e-mail usado na compra. Abra a mensagem para definir sua senha e entrar na Legion Academy. Confira também o spam."
-      : "Pagamento confirmado! Se você já possui conta, basta entrar com o mesmo e-mail da compra. Caso ainda não tenha recebido o convite para definir a senha, confira o spam ou utilize o cadastro abaixo.";
+    const secret = localStorage.getItem("legion_checkout_" + paymentId);
+    const accountForm = document.getElementById("checkoutCreatePasswordForm");
+    const existingNote = document.getElementById("checkoutExistingAccount");
+    const recoveryNote = document.getElementById("checkoutNoLocalProof");
+    const heading = document.getElementById("checkoutAfterPaymentHeading");
+    const instructions = document.getElementById("checkoutAfterPaymentInstructions");
+    if (heading) heading.textContent = "Pagamento aprovado! ✓";
+    if (result.existing_account) {
+      checkoutMessage.textContent = "Sua compra foi aprovada. Sua conta já existe: entre na área do aluno com o e-mail e a senha que você cadastrou.";
+      if (instructions) instructions.textContent = "Seu curso foi vinculado à conta existente. Não é necessário criar uma nova senha.";
+      if (existingNote) existingNote.hidden = false;
+      if (accountForm) accountForm.hidden = true;
+      if (recoveryNote) recoveryNote.hidden = true;
+    } else if (secret && /^[a-f0-9]{64}$/.test(secret)) {
+      checkoutMessage.textContent = "Pagamento aprovado! Defina sua senha abaixo para liberar o curso. Não é necessário aguardar um e-mail.";
+      if (instructions) instructions.textContent = "Sua compra foi confirmada pelo Mercado Pago. Escolha uma senha para criar sua conta com segurança e entrar na área do aluno.";
+      if (accountForm) accountForm.hidden = false;
+      if (existingNote) existingNote.hidden = true;
+      if (recoveryNote) recoveryNote.hidden = true;
+    } else {
+      checkoutMessage.textContent = "Pagamento aprovado. Para definir sua senha diretamente no site, é necessário retornar no mesmo navegador utilizado na compra.";
+      if (instructions) instructions.textContent = "A compra está confirmada, mas este navegador não contém o comprovante seguro criado no checkout.";
+      if (accountForm) accountForm.hidden = true;
+      if (existingNote) existingNote.hidden = true;
+      if (recoveryNote) recoveryNote.hidden = false;
+    }
   } catch(error) {
     console.warn("Falha ao confirmar o pedido no retorno:", error);
     checkoutMessage.textContent = "Recebemos o retorno da compra, mas ainda não conseguimos validar o pagamento para criar seu acesso. Atualize esta página mais tarde ou utilize o cadastro com o mesmo e-mail da compra.";
   }
 }
+
+const passwordForm = document.getElementById("checkoutCreatePasswordForm");
+passwordForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const paymentId = params.get("pedido");
+  const secret = paymentId ? localStorage.getItem("legion_checkout_" + paymentId) : null;
+  const password = document.getElementById("checkoutNewPassword")?.value || "";
+  const confirmPassword = document.getElementById("checkoutConfirmPassword")?.value || "";
+  const submit = document.getElementById("checkoutSetPasswordButton");
+  const status = document.getElementById("checkoutPasswordStatus");
+  if (!secret) { status.textContent = "Comprovante de checkout indisponível neste navegador."; return; }
+  if (password.length < 10 || password.length > 128) { status.textContent = "Escolha uma senha entre 10 e 128 caracteres."; return; }
+  if (password !== confirmPassword) { status.textContent = "As senhas não coincidem."; return; }
+  submit.disabled = true;
+  status.textContent = "Validando compra e criando sua conta...";
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/checkout-create-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify({ payment_id: paymentId, checkout_secret: secret, password })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não foi possível criar a conta.");
+    if (result.existing_account) {
+      status.textContent = "Você já possui conta. Entre na área do aluno com sua senha existente.";
+      passwordForm.hidden = true;
+      localStorage.removeItem("legion_checkout_" + paymentId);
+      return;
+    }
+    if (!result.account_created) throw new Error("Não foi possível concluir a criação da conta.");
+    // O usuário já pode entrar sem precisar confirmar e-mail, pois o servidor
+    // validou o token secreto de checkout e a aprovação real do Mercado Pago.
+    const email = localStorage.getItem("legion_checkout_email_" + paymentId);
+    if (!email) {
+      status.textContent = "Conta criada! Entre na área do aluno usando o e-mail da compra e sua nova senha.";
+      passwordForm.hidden = true;
+      localStorage.removeItem("legion_checkout_" + paymentId);
+      return;
+    }
+    const { error:loginError } = await sb.auth.signInWithPassword({ email, password });
+    localStorage.removeItem("legion_checkout_" + paymentId);
+    localStorage.removeItem("legion_checkout_email_" + paymentId);
+    if (loginError) {
+      status.textContent = "Conta criada! Faça login com o e-mail da compra e a senha que você definiu.";
+      passwordForm.hidden = true;
+      return;
+    }
+    status.textContent = "Conta criada e curso liberado! Abrindo sua área...";
+    location.assign("aluno.html");
+  } catch(error) {
+    status.textContent = error.message || "Não foi possível concluir. Tente novamente.";
+    submit.disabled = false;
+  }
+});
 
 function showReturn() {
   const status = params.get("retorno");
@@ -78,7 +155,7 @@ function showReturn() {
     const qp = new URLSearchParams();
     if (courseId) qp.set("course_id", courseId);
     if (params.get("pedido")) qp.set("pedido", params.get("pedido"));
-    registerAfterPayment.href = "cadastro.html?" + qp.toString();
+    if (registerAfterPayment) registerAfterPayment.href = "cadastro.html?" + qp.toString();
     loginAfterPayment.href = "login.html?" + qp.toString();
     void confirmPaidCheckout();
   } else if (status === "pendente") {
@@ -149,6 +226,12 @@ payButton.addEventListener("click", async () => {
     if (!response.ok || !data.checkout_url) {
       throw new Error(data.error || "Não foi possível iniciar o pagamento.");
     }
+    if (!data.payment_id || !/^[a-f0-9-]{36}$/i.test(data.payment_id) ||
+        !/^[0-9a-f]{64}$/.test(data.checkout_secret || "")) {
+      throw new Error("Não foi possível preparar o acesso seguro. Tente novamente.");
+    }
+    localStorage.setItem("legion_checkout_" + data.payment_id, data.checkout_secret);
+    localStorage.setItem("legion_checkout_email_" + data.payment_id, buyerEmail.value.trim().toLowerCase());
     checkoutMessage.textContent = "Redirecionando para o Mercado Pago...";
     location.assign(data.checkout_url);
   } catch (error) {
