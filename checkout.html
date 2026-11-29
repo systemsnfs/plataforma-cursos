@@ -198,7 +198,7 @@
         <div id="checkoutAfterPayment" hidden style="padding:20px;border:1px solid #b9a16f;background:#f6ecdc;border-radius:10px;margin-top:15px;">
           <strong id="checkoutAfterPaymentHeading" style="display:block;color:#21382b;font-size:19px;">Verificando sua compra...</strong>
           <p id="checkoutAfterPaymentInstructions" style="font-size:13px;line-height:1.6;color:#526354;">Aguarde a confirmação do Mercado Pago para continuar.</p>
-          <form id="checkoutCreatePasswordForm" hidden style="display:grid;gap:12px;margin-top:15px;">
+          <form id="checkoutCreatePasswordForm" hidden style="gap:12px;margin-top:15px;">
             <label for="checkoutNewPassword" style="font-size:13px;color:#294534;font-weight:700;">Crie sua senha (mínimo 10 caracteres)</label>
             <input id="checkoutNewPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="Nova senha" style="padding:13px;border:1px solid #b9a16f;border-radius:8px;background:#fff;color:#21382b;">
             <label for="checkoutConfirmPassword" style="font-size:13px;color:#294534;font-weight:700;">Confirme sua senha</label>
@@ -313,6 +313,7 @@
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
+  <style>#checkoutCreatePasswordForm:not([hidden]){display:grid} #checkoutAfterPayment[hidden],#checkoutCreatePasswordForm[hidden],#checkoutExistingAccount[hidden],#checkoutNoLocalProof[hidden]{display:none!important}</style>
   <script src="js/checkout.js?v=11"></script>
 
 </body>
