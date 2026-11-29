@@ -413,7 +413,7 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
 
         return `
 
-          <div class="premium-student-card">
+          <article class="premium-student-card legion-user-entry legion-student-unified">
 
             <div class="student-main">
 
@@ -511,7 +511,7 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
 
             </div>
 
-          </div>
+          </article>
 
         `;
 
