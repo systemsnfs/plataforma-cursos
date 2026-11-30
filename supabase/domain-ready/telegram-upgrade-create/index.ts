@@ -46,13 +46,20 @@ Deno.serve(async(req:Request)=>{
     }
     const cents=pricing.later_price_cents, amount=(cents/100).toFixed(2);
     const {data:recent,error:recentError}=await admin.from("payments")
-      .select("id,raw_payload,created_at").eq("user_id",user.id).eq("course_id",input.course_id)
+      .select("id,raw_payload,created_at,amount").eq("user_id",user.id).eq("course_id",input.course_id)
       .eq("provider","mercadopago").eq("status","pending")
       .contains("raw_payload",{purchase_type:"telegram_later"})
       .gte("created_at",new Date(Date.now()-15*60*1000).toISOString())
       .order("created_at",{ascending:false}).limit(1);
     if(recentError)throw recentError;
-    const existingUrl=recent?.[0]?.raw_payload?.checkout_url;
+    const existingPayment=recent?.[0];
+    // Pedido do Mercado Pago tem valor imutável: só reutilizar se o
+    // preço coincidir com o valor ATUAL definido pela administradora.
+    // Caso contrário, abrir outro pedido e preservar o anterior.
+    const existingAmountCents=Math.round(Number(existingPayment?.amount)*100);
+    const canReuse=existingPayment && Number.isSafeInteger(existingAmountCents) &&
+      existingAmountCents===cents;
+    const existingUrl=canReuse ? existingPayment.raw_payload?.checkout_url : null;
     if(typeof existingUrl==="string"){
       try{
         const target=new URL(existingUrl);
