@@ -17,6 +17,13 @@ const buyerDetails = document.getElementById("checkoutBuyerDetails");
 const afterPayment = document.getElementById("checkoutAfterPayment");
 const registerAfterPayment = document.getElementById("registerAfterPayment");
 const loginAfterPayment = document.getElementById("loginAfterPayment");
+// O modo de pagamentos é fixado pelo deploy, nunca pelo comprador.
+const currentPaymentMode = window.LEGION_PAYMENT_MODE === "production" ? "production" : "test";
+const endpointFor = (action, paymentId = null) => {
+  const saved = paymentId ? localStorage.getItem("legion_payment_env_" + paymentId) : null;
+  const mode = saved === "production" || saved === "test" ? saved : currentPaymentMode;
+  return SUPABASE_URL + "/functions/v1/" + action + (mode === "production" ? "-prod" : "");
+};
 let baseCoursePrice = 0;
 let bundledTelegramCents = null;
 
@@ -43,53 +50,120 @@ function updateCheckoutTotal() {
     : "Clique para adicionar ao seu curso";
 }
 
+// A aprovação pode chegar pelo webhook depois do retorno ao checkout.
+// Verificações repetidas só consultam o pedido existente: não criam cobranças.
+let paymentCheckTimer = null;
+let paymentCheckAttempts = 0;
+let checkingPayment = false;
+const MAX_PAYMENT_CHECKS = 24;
+const PAYMENT_CHECK_INTERVAL_MS = 5000;
+const paymentHeading = document.getElementById("checkoutAfterPaymentHeading");
+const paymentInstructions = document.getElementById("checkoutAfterPaymentInstructions");
+const paymentRetry = document.getElementById("checkoutRetryVerification");
+
+function stopPaymentChecks() {
+  if (paymentCheckTimer !== null) clearTimeout(paymentCheckTimer);
+  paymentCheckTimer = null;
+}
+function setPaymentState(heading, instruction, notice = "") {
+  if (paymentHeading) paymentHeading.textContent = heading;
+  if (paymentInstructions) paymentInstructions.textContent = instruction;
+  if (notice) checkoutMessage.textContent = notice;
+}
+function schedulePaymentCheck() {
+  stopPaymentChecks();
+  if (paymentCheckAttempts < MAX_PAYMENT_CHECKS && !document.hidden) {
+    paymentCheckTimer = setTimeout(() => void confirmPaidCheckout(), PAYMENT_CHECK_INTERVAL_MS);
+  } else if (paymentCheckAttempts < MAX_PAYMENT_CHECKS) {
+    // Suspende a busca em abas inativas; retoma quando o comprador voltar.
+    setPaymentState("Aguardando confirmação...",
+      "Volte a esta aba para continuar verificando sua compra.");
+  } else {
+    setPaymentState("Ainda não conseguimos confirmar sua compra",
+      "A confirmação pode demorar. Não realize outro pagamento. Use o botão abaixo para verificar novamente.",
+      "Nenhum novo pagamento foi criado. Você pode consultar este mesmo pedido novamente.");
+    if (paymentRetry) paymentRetry.hidden = false;
+  }
+}
 async function confirmPaidCheckout() {
   const paymentId = params.get("pedido");
-  if (!paymentId || !/^[a-f0-9-]{36}$/i.test(paymentId)) return;
-  checkoutMessage.textContent = "Verificando aprovação do pagamento e preparando o acesso...";
+  if (!paymentId || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(paymentId)) {
+    stopPaymentChecks();
+    setPaymentState("Não foi possível identificar seu pedido",
+      "Abra o link de retorno da sua compra, que contém o identificador do pedido. Se precisar, fale com o suporte. Não pague novamente.");
+    if (paymentRetry) paymentRetry.hidden = true;
+    return;
+  }
+  if (checkingPayment) return;
+  checkingPayment = true;
+  paymentCheckAttempts += 1;
+  if (paymentRetry) paymentRetry.hidden = true;
+  setPaymentState("Verificando sua compra...",
+    "Consultando a confirmação do Mercado Pago. Esta página é atualizada automaticamente.",
+    "Verificando aprovação do pagamento e preparando o acesso...");
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/payment-onboarding", {
+    const response = await fetch(endpointFor("payment-onboarding", paymentId), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({ payment_id: paymentId })
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Falha na verificação.");
     if (!result.confirmed) {
-      checkoutMessage.textContent = "Pedido recebido! O Mercado Pago ainda não confirmou a aprovação. Após a confirmação, seu acesso será preparado. Você pode tentar novamente atualizando esta página.";
+      setPaymentState("Aguardando confirmação do Mercado Pago",
+        "A notificação de pagamento ainda está sendo processada. Vamos verificar novamente automaticamente.",
+        "Pedido localizado. Ainda aguardamos a confirmação segura do pagamento.");
+      schedulePaymentCheck();
       return;
     }
+    stopPaymentChecks();
     const secret = localStorage.getItem("legion_checkout_" + paymentId);
     const accountForm = document.getElementById("checkoutCreatePasswordForm");
     const existingNote = document.getElementById("checkoutExistingAccount");
     const recoveryNote = document.getElementById("checkoutNoLocalProof");
-    const heading = document.getElementById("checkoutAfterPaymentHeading");
-    const instructions = document.getElementById("checkoutAfterPaymentInstructions");
-    if (heading) heading.textContent = "Pagamento aprovado! ✓";
+    setPaymentState("Pagamento aprovado! ✓",
+      "Sua compra foi confirmada. Veja abaixo como acessar o curso.");
     if (result.existing_account) {
       checkoutMessage.textContent = "Sua compra foi aprovada. Sua conta já existe: entre na área do aluno com o e-mail e a senha que você cadastrou.";
-      if (instructions) instructions.textContent = "Seu curso foi vinculado à conta existente. Não é necessário criar uma nova senha.";
+      if (paymentInstructions) paymentInstructions.textContent = "Seu curso foi vinculado à conta existente. Não é necessário criar uma nova senha.";
       if (existingNote) existingNote.hidden = false;
       if (accountForm) accountForm.hidden = true;
       if (recoveryNote) recoveryNote.hidden = true;
     } else if (secret && /^[a-f0-9]{64}$/.test(secret)) {
       checkoutMessage.textContent = "Pagamento aprovado! Defina sua senha abaixo para liberar o curso. Não é necessário aguardar um e-mail.";
-      if (instructions) instructions.textContent = "Sua compra foi confirmada pelo Mercado Pago. Escolha uma senha para criar sua conta com segurança e entrar na área do aluno.";
+      if (paymentInstructions) paymentInstructions.textContent = "Sua compra foi confirmada pelo Mercado Pago. Escolha uma senha para criar sua conta com segurança e entrar na área do aluno.";
       if (accountForm) accountForm.hidden = false;
       if (existingNote) existingNote.hidden = true;
       if (recoveryNote) recoveryNote.hidden = true;
     } else {
       checkoutMessage.textContent = "Pagamento aprovado. Para definir sua senha diretamente no site, é necessário retornar no mesmo navegador utilizado na compra.";
-      if (instructions) instructions.textContent = "A compra está confirmada, mas este navegador não contém o comprovante seguro criado no checkout.";
+      if (paymentInstructions) paymentInstructions.textContent = "A compra está confirmada, mas este navegador não contém o comprovante seguro criado no checkout.";
       if (accountForm) accountForm.hidden = true;
       if (existingNote) existingNote.hidden = true;
       if (recoveryNote) recoveryNote.hidden = false;
     }
-  } catch(error) {
+  } catch (error) {
     console.warn("Falha ao confirmar o pedido no retorno:", error);
-    checkoutMessage.textContent = "Recebemos o retorno da compra, mas ainda não conseguimos validar o pagamento para criar seu acesso. Atualize esta página mais tarde ou utilize o cadastro com o mesmo e-mail da compra.";
+    setPaymentState("Verificação temporariamente indisponível",
+      "Não pague novamente. Vamos tentar consultar o mesmo pedido outra vez.",
+      "Não foi possível consultar a confirmação agora. Seu pedido foi preservado.");
+    schedulePaymentCheck();
+  } finally {
+    checkingPayment = false;
   }
 }
+paymentRetry?.addEventListener("click", () => {
+  stopPaymentChecks();
+  paymentCheckAttempts = 0;
+  void confirmPaidCheckout();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && paymentCheckAttempts > 0 &&
+      paymentCheckAttempts < MAX_PAYMENT_CHECKS && paymentCheckTimer === null &&
+      paymentHeading?.textContent !== "Pagamento aprovado! ✓") {
+    void confirmPaidCheckout();
+  }
+});
 
 const passwordForm = document.getElementById("checkoutCreatePasswordForm");
 passwordForm?.addEventListener("submit", async event => {
@@ -106,7 +180,7 @@ passwordForm?.addEventListener("submit", async event => {
   submit.disabled = true;
   status.textContent = "Validando compra e criando sua conta...";
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/checkout-create-account", {
+    const response = await fetch(endpointFor("checkout-create-account", paymentId), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({ payment_id: paymentId, checkout_secret: secret, password })
@@ -156,7 +230,7 @@ function showReturn() {
     if (courseId) qp.set("course_id", courseId);
     if (params.get("pedido")) qp.set("pedido", params.get("pedido"));
     if (registerAfterPayment) registerAfterPayment.href = "cadastro.html?" + qp.toString();
-    loginAfterPayment.href = "login.html?" + qp.toString();
+    if (loginAfterPayment) loginAfterPayment.href = "login.html?" + qp.toString();
     void confirmPaidCheckout();
   } else if (status === "pendente") {
     checkoutMessage.textContent = "Pagamento pendente. Aguarde a aprovação antes de criar sua conta.";
@@ -211,7 +285,7 @@ payButton.addEventListener("click", async () => {
   payButton.disabled = true;
   checkoutMessage.textContent = "Preparando o pagamento seguro...";
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/create-payment", {
+    const response = await fetch(endpointFor("create-payment"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({
@@ -230,6 +304,7 @@ payButton.addEventListener("click", async () => {
         !/^[0-9a-f]{64}$/.test(data.checkout_secret || "")) {
       throw new Error("Não foi possível preparar o acesso seguro. Tente novamente.");
     }
+    localStorage.setItem("legion_payment_env_" + data.payment_id, currentPaymentMode);
     localStorage.setItem("legion_checkout_" + data.payment_id, data.checkout_secret);
     localStorage.setItem("legion_checkout_email_" + data.payment_id, buyerEmail.value.trim().toLowerCase());
     checkoutMessage.textContent = "Redirecionando para o Mercado Pago...";
