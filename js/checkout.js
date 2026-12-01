@@ -17,8 +17,8 @@ const buyerDetails = document.getElementById("checkoutBuyerDetails");
 const afterPayment = document.getElementById("checkoutAfterPayment");
 const registerAfterPayment = document.getElementById("registerAfterPayment");
 const loginAfterPayment = document.getElementById("loginAfterPayment");
-// Compra oficial controlada: somente pedidos marcados localmente no início
-// do checkout usam a verificação real. Todo o checkout público segue em teste.
+// Pedidos novos do checkout público usam o fluxo de produção.
+// Pagamentos antigos continuam verificáveis conforme o ambiente salvo.
 // O servidor sempre verifica o token do MP, o pedido e o ambiente.
 function checkoutVerificationUrl(action,paymentId){
   const mode=paymentId ? localStorage.getItem("legion_payment_env_"+paymentId) : null;
@@ -285,7 +285,7 @@ payButton.addEventListener("click", async () => {
   payButton.disabled = true;
   checkoutMessage.textContent = "Preparando o pagamento seguro...";
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/create-payment", {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/create-payment-prod", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({
@@ -304,6 +304,7 @@ payButton.addEventListener("click", async () => {
         !/^[0-9a-f]{64}$/.test(data.checkout_secret || "")) {
       throw new Error("Não foi possível preparar o acesso seguro. Tente novamente.");
     }
+    localStorage.setItem("legion_payment_env_" + data.payment_id, "production");
     localStorage.setItem("legion_checkout_" + data.payment_id, data.checkout_secret);
     localStorage.setItem("legion_checkout_email_" + data.payment_id, buyerEmail.value.trim().toLowerCase());
     checkoutMessage.textContent = "Redirecionando para o Mercado Pago...";
