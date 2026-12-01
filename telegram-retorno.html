@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compra do Telegram | Legion Academy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#13291f,#294333);font-family:"DM Sans",system-ui,sans-serif}
+main{width:min(550px,100%);background:#f8f4eb;color:#233b2c;padding:clamp(26px,5vw,40px);border:1px solid #c7ab71;border-radius:20px;box-shadow:0 25px 70px #0004}
+.brand{font-weight:850;letter-spacing:.06em;color:#314934;font-size:15px;text-decoration:none}
+h1{font-family:Georgia,serif;font-size:clamp(25px,5vw,32px);margin:28px 0 14px;line-height:1.2}
+p{line-height:1.65;color:#526552;font-size:14px}
+.note{padding:14px;border:1px solid #d4c19b;border-radius:10px;background:#fffaf0;color:#34503c;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+a.action,button.action{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;background:#2d543b;color:#fff;border:0;border-radius:9px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;min-height:45px}
+a.action.secondary{background:#e8dfc9;color:#344b39}
+button.action[hidden]{display:none}
+button.action:disabled{opacity:.6;cursor:wait}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html" class="brand">◇ LEGION ACADEMY</a>
+<h1 id="upgradeHeading">Verificando seu pagamento...</h1>
+<p id="upgradeMessage" role="status" aria-live="polite">Estamos consultando a aprovação diretamente com o Mercado Pago.</p>
+<p class="note">Se o pagamento já foi feito, <strong>não compre novamente</strong>. Esta página verifica o pedido existente, sem gerar outra cobrança. O Telegram será disponibilizado somente após a aprovação.</p>
+<div class="actions">
+  <button id="upgradeRetry" class="action" type="button" hidden>Verificar novamente</button>
+  <a class="action secondary" href="aluno.html">Voltar para minha área</a>
+  <a id="upgradeLogin" class="action secondary" href="login.html" hidden>Entrar na minha conta</a>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+  <script src="js/payment-environment.js?v=1"></script>
+<script src="js/telegram-retorno.js?v=2"></script>
+</body>
+</html>
