@@ -14,7 +14,7 @@ Deno.serve(async(req:Request)=>{
   if(!bearer.startsWith("Bearer "))return reply({error:"Faça login para continuar."},401);
   try{
     // Este checkout permanece inativo até habilitação deliberada de vendas reais.
-    if(Deno.env.get("MP_LIVE_CHECKOUT_ENABLED")!=="true")
+    if(true /* BLOQUEADO: liberar somente após homologação e autorização explícita */)
       return reply({error:"Compra oficial ainda não liberada."},503);
     const endpoint=Deno.env.get("SUPABASE_URL")!;
     const auth=createClient(endpoint,Deno.env.get("SUPABASE_ANON_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
