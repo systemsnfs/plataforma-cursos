@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Compra real controlada | Legion Academy</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#101d18;color:#f4f3e8;min-height:100vh;padding:26px 16px}
+main{max-width:630px;margin:38px auto;border:1px solid #536a59;border-radius:18px;padding:30px;background:#182920}
+a{color:#e6c879}h1{font-family:Georgia,serif;font-size:2rem;margin:0 0 12px}.eyebrow{color:#d2bc75;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+p{line-height:1.55;color:#d4ded6}.notice{background:#293629;padding:14px 16px;border-left:3px solid #d8be75;border-radius:7px}
+label{display:block;font-weight:600;margin-top:16px;margin-bottom:7px}
+input{width:100%;border:1px solid #748777;background:#fdfdf8;color:#19231c;border-radius:8px;font-size:1rem;padding:12px}
+button{border:0;background:#d9bd76;color:#1b241b;padding:14px 18px;border-radius:8px;font-weight:700;cursor:pointer;font-size:1rem;width:100%;margin-top:22px}
+button:disabled{background:#747e75;cursor:not-allowed;color:#ddd}
+.price{font-size:2rem;color:#efdc9d;font-weight:700;margin:16px 0}
+.small{font-size:.86rem;color:#c3cec5}#status{min-height:1.5em;color:#efdc9d}header{max-width:630px;margin:auto}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Voltar à Legion Academy</a></header>
+<main>
+<div class="eyebrow">Ambiente de produção · Acesso restrito</div>
+<h1>Compra real controlada</h1>
+<p>Esta página permite <strong>uma compra verdadeira</strong> do curso, iniciada somente por um administrador autenticado. O checkout público permanece em testes.</p>
+<div class="notice">A cobrança é real. Use um e-mail comprador diferente do e-mail administrador, e não use a mesma conta Mercado Pago do vendedor. Confira o valor antes de confirmar no Mercado Pago. Não tente comprar novamente se o pagamento estiver pendente.</div>
+<p id="courseName">Consultando curso e sessão…</p>
+<div class="price" id="amount">—</div>
+<form id="purchaseForm" autocomplete="on">
+<label for="name">Nome completo do comprador</label>
+<input id="name" name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Nome e sobrenome">
+<label for="email">E-mail do comprador (diferente do administrador)</label>
+<input id="email" name="email" required type="email" maxlength="254" autocomplete="email" placeholder="email@exemplo.com">
+<button id="payButton" type="submit" disabled>Iniciar pagamento real</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="small">Se aparecer “Faça login como administrador”, entre pelo <a href="login.html">login da plataforma</a>, depois volte a esta página. Uma compra só é considerada aprovada após validação no servidor.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script>
+"use strict";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const courseId="0385b572-c4ee-48b6-9e8b-50af39df6b58";
+const form=document.getElementById("purchaseForm");
+const btn=document.getElementById("payButton");
+const status=document.getElementById("status");
+const courseName=document.getElementById("courseName");
+const amount=document.getElementById("amount");
+let adminEmail="";
+let priceCents=null;
+async function prepare(){
+  try{
+    const {data:{user},error:userErr}=await client.auth.getUser();
+    if(userErr||!user||!user.email_confirmed_at)throw Error("Faça login como administrador antes de iniciar o teste.");
+    const {data:profile,error:profileErr}=await client.from("profiles").select("role,active").eq("id",user.id).maybeSingle();
+    if(profileErr||profile?.role!=="admin"||profile?.active!==true)throw Error("Esta página é exclusiva para administradores ativos.");
+    adminEmail=(user.email||"").toLowerCase();
+    const {data:course,error:courseErr}=await client.from("courses").select("title,price,active").eq("id",courseId).single();
+    if(courseErr||!course?.active)throw Error("O curso não está disponível para esta compra.");
+    priceCents=Math.round(Number(course.price)*100);
+    if(!Number.isSafeInteger(priceCents)||priceCents<=0)throw Error("Preço do curso inválido.");
+    courseName.textContent=course.title;
+    amount.textContent=(priceCents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    btn.disabled=false;
+  }catch(e){status.textContent=e.message||"Não foi possível preparar o teste.";courseName.textContent="Compra não disponível";}
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(btn.disabled||priceCents===null)return;
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  const name=document.getElementById("name").value.trim();
+  if(email===adminEmail){status.textContent="Use um e-mail diferente do administrador para testar a criação da conta.";return;}
+  btn.disabled=true;
+  status.textContent="Criando pedido oficial. Não clique novamente.";
+  try{
+    const {data:{session},error:sessionErr}=await client.auth.getSession();
+    if(sessionErr||!session?.access_token)throw Error("Sua sessão expirou. Entre novamente.");
+    const res=await fetch(SUPABASE_URL+"/functions/v1/create-payment-live-test",{
+      method:"POST",
+      headers:{"apikey":SUPABASE_ANON_KEY,"authorization":"Bearer "+session.access_token,"content-type":"application/json"},
+      body:JSON.stringify({course_id:courseId,name,email,telegram_addon:false})
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw Error(data.error||"Falha ao iniciar o pagamento real.");
+    if(!/^[a-f0-9-]{36}$/i.test(data.payment_id||"")||!/^[a-f0-9]{64}$/.test(data.checkout_secret||""))throw Error("Pedido criado, mas comprovante de acesso inválido. Não tente pagar novamente.");
+    const link=new URL(data.checkout_url);
+    if(link.protocol!=="https:"||!(link.hostname==="mercadopago.com.br"||link.hostname.endsWith(".mercadopago.com.br")))throw Error("Destino de pagamento inválido. Não prossiga.");
+    localStorage.setItem("legion_payment_env_"+data.payment_id,"production");
+    localStorage.setItem("legion_checkout_"+data.payment_id,data.checkout_secret);
+    localStorage.setItem("legion_checkout_email_"+data.payment_id,email);
+    status.textContent="Abrindo Mercado Pago oficial…";
+    location.assign(link.href);
+  }catch(e){status.textContent=e.message||"Não foi possível iniciar a compra.";btn.disabled=false;}
+});
+void prepare();
+</script>
+</body>
+</html>
