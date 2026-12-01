@@ -252,6 +252,12 @@ if (registerForm) {
       "Criando conta...";
 
 
+    const password = document.getElementById("password").value;
+    if (password.length < 12) {
+      message.textContent = "Escolha uma senha com pelo menos 12 caracteres.";
+      return;
+    }
+
     const {
       data,
       error
@@ -259,7 +265,7 @@ if (registerForm) {
 
       email: document.getElementById("email").value,
 
-      password: document.getElementById("password").value,
+      password,
 
       options: {
 
@@ -270,7 +276,7 @@ if (registerForm) {
 
         },
 
-      emailRedirectTo: "https://systemsnfs.github.io/plataforma-cursos/login.html"
+      emailRedirectTo: "https://www.missaolegiao.com.br/login.html"
 
       }
 
