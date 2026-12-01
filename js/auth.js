@@ -64,12 +64,16 @@ async function activatePurchases() {
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session?.access_token) return;
-    const response = await fetch(SUPABASE_URL + "/functions/v1/claim-purchases", {
-      method: "POST",
-      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
-      body: "{}"
-    });
-    if (!response.ok) console.warn("Compra ainda não disponível para vinculação.");
+    // Primeiro concilia compras reais do checkout oficial.
+    // A consulta legada preserva matrículas de compras anteriores à migração.
+    for (const action of ["claim-purchases-prod", "claim-purchases"]) {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/" + action, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
+        body: "{}"
+      });
+      if (!response.ok) console.warn("A conciliação de compras ainda não está disponível:", action);
+    }
   } catch (error) {
     console.warn("Não foi possível verificar compras no momento.", error);
   }
