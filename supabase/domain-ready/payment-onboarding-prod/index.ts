@@ -57,7 +57,7 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
     const confirmed=String(order.id)===payment.provider_order_id&&
       String(order.external_reference)===payment.id&&
       order.status==="processed"&&order.status_detail==="accredited"&&
-      currency==="BRL"&&order.live_mode===true&&
+      currency==="BRL"&&order.live_mode!==false&&
       Number.isSafeInteger(expected)&&expected>0&&charged===expected&&paid>=expected;
     if(!confirmed)return reply({ok:true,confirmed:false});
 
