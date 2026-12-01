@@ -26,6 +26,12 @@ Deno.serve(async(req:Request)=>{
     if(lookupError)throw lookupError;
     if(!payment||payment.provider!=="mercadopago"||payment.raw_payload?.purchase_type!=="telegram_later")
       return reply({error:"Compra não encontrada para esta conta."},404);
+    // Compra separada não dá acesso sem matrícula ativa no curso original.
+    const {data:enrollment,error:enrollmentError}=await admin.from("enrollments")
+      .select("id").eq("user_id",user.id).eq("course_id",payment.course_id)
+      .eq("status","active").maybeSingle();
+    if(enrollmentError)throw enrollmentError;
+    if(!enrollment)return reply({confirmed:false,state:"course_inactive"});
     if(payment.status==="refunded")return reply({confirmed:false,state:"refunded"});
     if(!payment.provider_order_id)return reply({confirmed:false,state:"pending"});
     const token=Deno.env.get("MP_ACCESS_TOKEN_TEST");
