@@ -3,6 +3,9 @@ const sb = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+// Modo selecionado por implantação, sem troca pelo navegador.
+const studentPaymentMode = window.LEGION_PAYMENT_MODE === "production" ? "production" : "test";
+const studentPaymentEndpoint = action => SUPABASE_URL + "/functions/v1/" + action + (studentPaymentMode === "production" ? "-prod" : "");
 const area =
   document.getElementById("courseArea");
 
@@ -111,7 +114,7 @@ if (studentAvatar) {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (session?.access_token) {
-      const res = await fetch(SUPABASE_URL + "/functions/v1/claim-purchases", {
+      const res = await fetch(studentPaymentEndpoint("claim-purchases"), {
         method: "POST",
         headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
         body: "{}"
@@ -588,6 +591,53 @@ async function telegramAccessRequest(action) {
   return response.json();
 }
 
+// Compra posterior da consultoria: apenas para aluno matriculado e autenticado.
+// O servidor calcula o valor e valida a matrícula antes de criar o pedido no Mercado Pago.
+let startingTelegramUpgrade = false;
+async function buyTelegramLater() {
+  if (location.protocol !== "https:") {
+    alert("Para sua segurança, acesse a Legion Academy com https:// antes de realizar a compra.");
+    return;
+  }
+  if (startingTelegramUpgrade) return;
+  const button = document.getElementById("buyTelegramLater");
+  if (!button) return;
+  startingTelegramUpgrade = true;
+  button.disabled = true;
+  const previous = button.innerHTML;
+  button.textContent = "Preparando pagamento...";
+  try {
+    const {data:{session},error:sessionError} = await sb.auth.getSession();
+    if (sessionError || !session?.access_token) throw new Error("Sua sessão expirou. Entre novamente na área do aluno.");
+    const {data:enrollments,error:enrollError}=await sb.from("enrollments")
+      .select("course_id").eq("user_id",session.user.id).eq("status","active").limit(1);
+    if(enrollError || !enrollments?.length) throw new Error("É necessário ter um curso ativo antes de adquirir o Telegram.");
+    const response = await fetch(studentPaymentEndpoint("telegram-upgrade-create"), {
+      method:"POST",
+      headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({course_id:enrollments[0].course_id})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error || "Não foi possível preparar o pagamento.");
+    if(data.already_active) {
+      alert("Seu Telegram já está liberado! Atualize a página para visualizar o acesso.");
+      location.reload();
+      return;
+    }
+    const target=new URL(data.checkout_url);
+    if(target.protocol!=="https:" || !(
+      target.hostname==="mercadopago.com.br" ||
+      target.hostname.endsWith(".mercadopago.com.br")
+    )) throw new Error("Endereço de pagamento inválido.");
+    location.assign(target.href);
+  } catch(error) {
+    alert(error?.message || "Não foi possível iniciar o pagamento.");
+    button.disabled=false;
+    button.innerHTML=previous;
+    startingTelegramUpgrade=false;
+  }
+}
+
 async function initializeTelegramAccess() {
   const card = document.getElementById("telegramStudentCard");
   const offerCard = document.getElementById("telegramOfferStudentCard");
@@ -609,6 +659,11 @@ async function initializeTelegramAccess() {
         const priceNode = document.getElementById("telegramLaterPrice");
         if (priceNode) priceNode.textContent=(cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
         offerCard.hidden = false;
+        const laterButton = document.getElementById("buyTelegramLater");
+        if (laterButton && !laterButton.dataset.paymentReady) {
+          laterButton.dataset.paymentReady="true";
+          laterButton.addEventListener("click", buyTelegramLater);
+        }
       }
       return;
     }
