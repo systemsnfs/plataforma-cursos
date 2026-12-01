@@ -17,6 +17,13 @@ const buyerDetails = document.getElementById("checkoutBuyerDetails");
 const afterPayment = document.getElementById("checkoutAfterPayment");
 const registerAfterPayment = document.getElementById("registerAfterPayment");
 const loginAfterPayment = document.getElementById("loginAfterPayment");
+// Compra oficial controlada: somente pedidos marcados localmente no início
+// do checkout usam a verificação real. Todo o checkout público segue em teste.
+// O servidor sempre verifica o token do MP, o pedido e o ambiente.
+function checkoutVerificationUrl(action,paymentId){
+  const mode=paymentId ? localStorage.getItem("legion_payment_env_"+paymentId) : null;
+  return SUPABASE_URL+"/functions/v1/"+action+(mode==="production"?"-prod":"");
+}
 let baseCoursePrice = 0;
 let bundledTelegramCents = null;
 
@@ -95,7 +102,7 @@ async function confirmPaidCheckout() {
     "Consultando a confirmação do Mercado Pago. Esta página é atualizada automaticamente.",
     "Verificando aprovação do pagamento e preparando o acesso...");
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/payment-onboarding", {
+    const response = await fetch(checkoutVerificationUrl("payment-onboarding",paymentId), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({ payment_id: paymentId })
@@ -173,7 +180,7 @@ passwordForm?.addEventListener("submit", async event => {
   submit.disabled = true;
   status.textContent = "Validando compra e criando sua conta...";
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/checkout-create-account", {
+    const response = await fetch(checkoutVerificationUrl("checkout-create-account",paymentId), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({ payment_id: paymentId, checkout_secret: secret, password })
