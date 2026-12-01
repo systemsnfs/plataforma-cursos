@@ -22,7 +22,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   if (req.headers.get("origin") !== SITE) return json({ error: "Origem não permitida." }, 403);
   try {
     // Bloqueio explícito: preparar sem permitir cobranças antes da homologação.
-    if(Deno.env.get("MP_LIVE_CHECKOUT_ENABLED")!=="true")return json({error:"Checkout oficial ainda não liberado."},503);
+    if(true /* BLOQUEADO: liberar somente após homologação e autorização explícita */)return json({error:"Checkout oficial ainda não liberado."},503);
     const accessToken = Deno.env.get("MP_ACCESS_TOKEN_PROD");
     if (!accessToken) return json({ error: "Mercado Pago ainda não configurado. Cadastre MP_ACCESS_TOKEN_PROD nos segredos das Edge Functions." }, 503);
     const admin = createClient(SUPABASE_ENDPOINT, ADMIN_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
