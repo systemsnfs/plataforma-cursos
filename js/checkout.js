@@ -175,7 +175,7 @@ passwordForm?.addEventListener("submit", async event => {
   const submit = document.getElementById("checkoutSetPasswordButton");
   const status = document.getElementById("checkoutPasswordStatus");
   if (!secret) { status.textContent = "Comprovante de checkout indisponível neste navegador."; return; }
-  if (password.length < 10 || password.length > 128) { status.textContent = "Escolha uma senha entre 10 e 128 caracteres."; return; }
+  if (password.length < 12 || password.length > 128) { status.textContent = "Escolha uma senha entre 12 e 128 caracteres."; return; }
   if (password !== confirmPassword) { status.textContent = "As senhas não coincidem."; return; }
   submit.disabled = true;
   status.textContent = "Validando compra e criando sua conta...";
