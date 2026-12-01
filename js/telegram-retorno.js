@@ -56,6 +56,13 @@ async function check(){
       retry.hidden=true;
       return;
     }
+    if(body.state==="course_inactive"){
+      stop();
+      show("Acesso ao Telegram suspenso",
+        "A matrícula do curso não está ativa. Mesmo com a consultoria comprada separadamente, é necessário manter o curso ativo para acessar o Telegram.");
+      retry.hidden=true;
+      return;
+    }
     if(body.state==="refunded"){
       stop();
       show("Compra não concluída","Esta compra foi cancelada ou estornada. Nenhum acesso adicional foi liberado.");
