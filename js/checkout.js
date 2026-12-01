@@ -21,7 +21,7 @@ const loginAfterPayment = document.getElementById("loginAfterPayment");
 const currentPaymentMode = window.LEGION_PAYMENT_MODE === "production" ? "production" : "test";
 const endpointFor = (action, paymentId = null) => {
   const saved = paymentId ? localStorage.getItem("legion_payment_env_" + paymentId) : null;
-  const mode = saved === "production" || saved === "test" ? saved : currentPaymentMode;
+  const mode = saved === "production" || saved === "test" ? saved : (paymentId ? "test" : currentPaymentMode);
   return SUPABASE_URL + "/functions/v1/" + action + (mode === "production" ? "-prod" : "");
 };
 let baseCoursePrice = 0;
