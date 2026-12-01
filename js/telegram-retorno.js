@@ -9,7 +9,7 @@ const id=new URLSearchParams(location.search).get("pedido");
 const paymentMode = id ? localStorage.getItem("legion_payment_env_" + id) : null;
 const targetEnvironment = paymentMode === "production" || paymentMode === "test"
   ? paymentMode
-  : (window.LEGION_PAYMENT_MODE === "production" ? "production" : "test");
+  : "test"; // Compras antigas sem identificação de ambiente são de teste.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let attempt=0,busy=false,timeout=null;
 const TOTAL=24;
