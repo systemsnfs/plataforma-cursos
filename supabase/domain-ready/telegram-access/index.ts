@@ -26,6 +26,13 @@ const reply = (data: unknown, status=200) => new Response(JSON.stringify(data), 
     const admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:profile,error:profileError}=await admin.from("profiles").select("role,active").eq("id",user.id).maybeSingle();
     if (profileError || !profile || !["student","admin"].includes(profile.role) || profile.active !== true) return reply({eligible:false});
+    // A consultoria só pode ser acessada com uma matrícula ativa.
+    // A regra vale inclusive para liberações manuais feitas pelo administrador.
+    const {data:activeEnrollments,error:activeEnrollmentError}=await admin.from("enrollments")
+      .select("course_id").eq("user_id",user.id).eq("status","active").limit(100);
+    if(activeEnrollmentError)throw activeEnrollmentError;
+    const activeCourseIds=new Set((activeEnrollments??[]).map(e=>e.course_id).filter(Boolean));
+    if(!activeCourseIds.size)return reply({eligible:false});
     const {data:manual,error:manualError} = await admin.from("telegram_access_overrides").select("allowed").eq("user_id",user.id).maybeSingle();
     if (manualError) throw manualError;
     // Administradores só acessam com liberação manual explícita.
@@ -41,11 +48,7 @@ const reply = (data: unknown, status=200) => new Response(JSON.stringify(data), 
     if (payError) throw payError;
     if (!payments?.length) return reply({eligible:false});
     const ids = [...new Set(payments.map(p=>p.course_id).filter(Boolean))];
-    if (!ids.length) return reply({eligible:false});
-    const {data:enrollments,error:enrollError} = await admin.from("enrollments").select("course_id")
-      .eq("user_id",user.id).eq("status","active").in("course_id",ids).limit(1);
-    if (enrollError) throw enrollError;
-    if (!enrollments?.length) return reply({eligible:false});
+    if (!ids.length || !ids.some(id=>activeCourseIds.has(id)))return reply({eligible:false});
     const payload = await req.json().catch(()=>({}));
     if (payload.action === "open") return reply({eligible:true,url:"https://t.me/+5ZvUbVXnpPw3MjAx"});
     return reply({eligible:true});
