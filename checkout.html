@@ -247,6 +247,55 @@
       background-size: cover !important;
       background-repeat: no-repeat !important;
     }
+    /* No celular, foto sempre com sobreposição escura e textos de alto contraste. */
+    @media (max-width: 899px) {
+      .legion-checkout .checkout-page {padding:28px 18px 48px;}
+      .legion-checkout .checkout-wrapper {gap:26px;min-width:0;}
+      .legion-checkout .checkout-info {
+        max-width:100%;
+        min-width:0;
+        overflow:hidden;
+        padding:28px 22px 32px;
+        border-radius:18px;
+        border:1px solid #a88e59;
+        background-image:
+          linear-gradient(90deg,rgba(10,27,19,.93),rgba(12,32,23,.82)),
+          url("images/checkout-neve-alta-qualidade.webp") !important;
+        background-size:cover !important;
+        background-position:center 32% !important;
+        color:#fff8e9 !important;
+      }
+      .legion-checkout .checkout-back {color:#f2e1bb !important;margin-bottom:40px;}
+      .legion-checkout .checkout-eyebrow {color:#e8c687 !important;}
+      .legion-checkout .checkout-info h1 {
+        color:#fff8e9 !important;
+        -webkit-text-fill-color:#fff8e9;
+        font-size:clamp(32px,8.6vw,43px);
+        line-height:1.13;
+        overflow-wrap:normal;
+      }
+      .legion-checkout .checkout-info h1 em {
+        color:#eac57c !important;
+        -webkit-text-fill-color:#eac57c;
+      }
+      .legion-checkout .checkout-description,
+      .legion-checkout .checkout-benefits {
+        color:#f1f0e7 !important;
+        -webkit-text-fill-color:#f1f0e7;
+        opacity:1;
+      }
+      .legion-checkout .checkout-description {margin:21px 0 26px;line-height:1.6;}
+      .legion-checkout .checkout-benefits {gap:14px;font-size:13px;}
+      .legion-checkout .checkout-benefits div {gap:12px;}
+      .legion-checkout .checkout-benefits div span {flex:0 0 24px;}
+      .legion-checkout .checkout-card {min-width:0;padding:24px 20px;}
+    }
+    @media (max-width: 380px) {
+      .legion-checkout .checkout-page {padding-left:12px;padding-right:12px;}
+      .legion-checkout .checkout-info {padding:24px 18px;}
+      .legion-checkout .checkout-info h1 {font-size:31px;}
+    }
+
     /* Mantém o painel com a imagem alinhado ao topo do resumo da inscrição. */
     @media (min-width: 900px) {
       .legion-checkout .checkout-wrapper { align-items: start; }
