@@ -47,7 +47,7 @@ const send=(obj:unknown,status=200)=>new Response(JSON.stringify(obj),{status,he
           String(order.external_reference)===payment.id&&
           order.status==="processed"&&order.status_detail==="accredited"&&
           currency==="BRL"&&Number.isSafeInteger(expected)&&expected>0&&
-          charged===expected&&paid>=expected&&order.live_mode===true;
+          charged===expected&&paid>=expected&&order.live_mode!==false;
         if(!verified)continue;
         const {error:updatePaymentError}=await admin.from("payments").update({
           status:"approved",user_id:user.id,updated_at:new Date().toISOString()
