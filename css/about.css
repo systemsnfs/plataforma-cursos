@@ -12,3 +12,19 @@
 .legion-about-copy p:last-child{margin-bottom:0}
 @media(max-width:850px){.legion-about-section{margin:48px auto;padding:0 16px}.legion-about-card{grid-template-columns:1fr;gap:25px;padding:22px}.legion-about-portrait{min-height:0;max-height:520px}.legion-about-portrait img{height:480px;min-height:0;object-position:center 27%}.legion-about-copy h2{font-size:38px}}
 @media(max-width:500px){.legion-about-portrait img{height:370px}.legion-about-card{padding:16px}.legion-about-copy h2{font-size:34px}.legion-about-copy p:not(.legion-about-subtitle){font-size:14px}}
+
+/* Botão fixo para voltar ao início, isolado das outras seções */
+.legion-back-to-top{
+  position:fixed;right:24px;bottom:24px;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  width:50px;height:50px;border-radius:50%;
+  background:#c8a765;color:#102c21;border:1px solid #e0c895;
+  box-shadow:0 6px 22px rgba(0,0,0,.22);
+  cursor:pointer;font-size:27px;font-weight:700;line-height:1;
+  transition:transform .2s ease,background .2s ease;
+}
+.legion-back-to-top[hidden]{display:none!important}
+.legion-back-to-top:hover{background:#e1c488;transform:translateY(-3px)}
+.legion-back-to-top:focus-visible{outline:3px solid #f4e6b8;outline-offset:3px}
+@media(max-width:600px){.legion-back-to-top{width:45px;height:45px;right:14px;bottom:16px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){.legion-back-to-top{transition:none}}
