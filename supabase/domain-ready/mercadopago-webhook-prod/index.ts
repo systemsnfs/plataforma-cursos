@@ -46,7 +46,9 @@ Deno.serve(async(req:Request)=>{
    // Nunca processar transações de teste nem pedidos antigos na função de produção.
    // O checkout oficial futuro deve gravar este marcador apenas no servidor.
    if(payment.raw_payload?.payment_environment!=="production")return json({ok:true,ignored:true});
-   if(order.live_mode!==true)return json({ok:true,ignored:true});
+   // A credencial oficial e o marcador do pedido identificam o ambiente;
+   // rejeitar explicitamente uma order de teste, inclusive se GET omitir live_mode.
+   if(order.live_mode===false)return json({ok:true,ignored:true});
    const expected=Math.round(Number(payment.amount)*100);
    const received=Math.round(Number(order.total_paid_amount??0)*100);
    const ordered=Math.round(Number(order.total_amount??0)*100);
