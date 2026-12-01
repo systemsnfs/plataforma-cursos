@@ -24,12 +24,13 @@ const send=(obj:unknown,status=200)=>new Response(JSON.stringify(obj),{status,he
   // Concilia somente compras pendentes do próprio e-mail confirmado.
   // Nunca confia na tela de sucesso nem no status enviado pelo navegador.
   const {data:pending,error:pendingError}=await admin.from("payments")
-    .select("id,course_id,user_id,provider_order_id,amount,status,telegram_addon")
+    .select("id,course_id,user_id,provider_order_id,amount,status,telegram_addon,raw_payload")
     .eq("status","pending").eq("buyer_email",email).limit(20);
   if(pendingError)throw pendingError;
   const mpToken=Deno.env.get("MP_ACCESS_TOKEN_TEST");
   if(mpToken){
     for(const payment of pending??[]){
+      if(payment.raw_payload?.purchase_type==="telegram_later")continue;
       if(!payment.provider_order_id||!payment.course_id||
          (payment.user_id&&payment.user_id!==user.id))continue;
       try{
@@ -55,10 +56,11 @@ const send=(obj:unknown,status=200)=>new Response(JSON.stringify(obj),{status,he
       }catch(e){console.error("Não foi possível conciliar o pedido:",e);}
     }
   }
-  const {data:orders,error:queryError}=await admin.from("payments").select("id,course_id,user_id,provider_order_id").eq("status","approved").eq("buyer_email",email);
+  const {data:orders,error:queryError}=await admin.from("payments").select("id,course_id,user_id,provider_order_id,raw_payload").eq("status","approved").eq("buyer_email",email);
   if(queryError)throw queryError;
   let count=0;
   for(const order of orders??[]){
+   if(order.raw_payload?.purchase_type==="telegram_later")continue;
    if(order.user_id&&order.user_id!==user.id)continue;
    if(!order.course_id)continue;
    if(!order.user_id){
