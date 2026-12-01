@@ -624,6 +624,9 @@ async function buyTelegramLater() {
       location.reload();
       return;
     }
+    if (data.payment_id && /^[a-f0-9-]{36}$/i.test(data.payment_id)) {
+      localStorage.setItem("legion_payment_env_" + data.payment_id, studentPaymentMode);
+    }
     const target=new URL(data.checkout_url);
     if(target.protocol!=="https:" || !(
       target.hostname==="mercadopago.com.br" ||
