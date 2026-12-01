@@ -46,7 +46,7 @@ Deno.serve(async(req:Request)=>{
    const expected=Math.round(Number(payment.amount)*100);
    const received=Math.round(Number(order.total_paid_amount??0)*100);
    const ordered=Math.round(Number(order.total_amount??0)*100);
-   const approved=order.status==="processed"&&order.status_detail==="accredited"&&received>=expected&&ordered===expected&&order.currency==="BRL"&&order.live_mode===true;
+   const approved=order.status==="processed"&&order.status_detail==="accredited"&&received>=expected&&ordered===expected&&(order.currency??order.currency_id)==="BRL"&&order.live_mode!==false;
    const refunded=["refunded","charged_back","cancelled"].includes(String(order.status).toLowerCase());
    // A compra POSTERIOR do Telegram já pertence a um aluno matriculado.
    // Nunca chamar onboarding nem alterar a matrícula do curso por um upgrade.
