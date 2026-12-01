@@ -32,6 +32,10 @@ Deno.serve(async(req:Request)=>{
    if(body?.type!=="order"||body?.live_mode!==true)return json({ok:true,ignored:true});
    if(body?.data?.id!==rawId)return json({error:"Identificador divergente"},400);
    const r=await fetch("https://api.mercadopago.com/v1/orders/"+encodeURIComponent(rawId),{headers:{"Authorization":"Bearer "+token}});
+   // A simulação pode usar um ID fictício. Uma order inexistente não
+   // deve criar ou aprovar nada, nem ser tratada como falha de entrega HTTP.
+   // Erros transitórios (429/5xx) continuam com resposta de falha para retry.
+   if(r.status===404)return json({ok:true,ignored:true,reason:"order_not_found"});
    if(!r.ok) {console.error("Falha consulta order",r.status);return json({error:"Não foi possível verificar order"},502);}
    const order=await r.json();
    if(String(order.id)!==rawId || !/^[a-f0-9-]{36}$/i.test(String(order.external_reference??"")))return json({ok:true,ignored:true});
