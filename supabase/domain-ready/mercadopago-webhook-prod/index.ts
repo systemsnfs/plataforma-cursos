@@ -52,6 +52,15 @@ Deno.serve(async(req:Request)=>{
    // Nunca chamar onboarding nem alterar a matrícula do curso por um upgrade.
    if(payment.raw_payload?.purchase_type==="telegram_later"){
      if(!payment.user_id||payment.telegram_addon!==true)return json({ok:true,ignored:true});
+     // Registrar o reembolso do Telegram mesmo se a matrícula do curso
+     // já estiver revogada: evita manter pagamento estornado como aprovado.
+     if(refunded){
+       const {error:refundError}=await admin.from("payments")
+         .update({status:"refunded",updated_at:new Date().toISOString()})
+         .eq("id",payment.id);
+       if(refundError)throw refundError;
+       return json({ok:true,telegram_upgrade:true});
+     }
      const {data:enrollment,error:enrollError}=await admin.from("enrollments")
        .select("id").eq("user_id",payment.user_id).eq("course_id",payment.course_id)
        .eq("status","active").maybeSingle();
