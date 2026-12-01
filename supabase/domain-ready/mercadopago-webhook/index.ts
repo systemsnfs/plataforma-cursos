@@ -48,6 +48,15 @@ Deno.serve(async(req:Request)=>{
    // Nunca chamar onboarding nem alterar a matrícula do curso por um upgrade.
    if(payment.raw_payload?.purchase_type==="telegram_later"){
      if(!payment.user_id||payment.telegram_addon!==true)return json({ok:true,ignored:true});
+     // Registrar o reembolso do Telegram mesmo se a matrícula do curso
+     // já estiver revogada: evita manter pagamento estornado como aprovado.
+     if(refunded){
+       const {error:refundError}=await admin.from("payments")
+         .update({status:"refunded",updated_at:new Date().toISOString()})
+         .eq("id",payment.id);
+       if(refundError)throw refundError;
+       return json({ok:true,telegram_upgrade:true});
+     }
      const {data:enrollment,error:enrollError}=await admin.from("enrollments")
        .select("id").eq("user_id",payment.user_id).eq("course_id",payment.course_id)
        .eq("status","active").maybeSingle();
@@ -90,8 +99,13 @@ Deno.serve(async(req:Request)=>{
      if(updateError)throw updateError;
      // Revogação automática requer avaliar outros pagamentos válidos pelo mesmo curso.
      if(payment.user_id){
-     const {data:others}=await admin.from("payments").select("id").eq("user_id",payment.user_id).eq("course_id",payment.course_id).eq("status","approved").neq("id",payment.id).limit(1);
-     if(!others?.length){
+     // Uma compra isolada do Telegram não sustenta o acesso ao curso.
+     const {data:others,error:otherError}=await admin.from("payments").select("id,raw_payload")
+       .eq("user_id",payment.user_id).eq("course_id",payment.course_id)
+       .eq("status","approved").neq("id",payment.id).limit(100);
+     if(otherError)throw otherError;
+     const hasAnotherCourse=(others??[]).some(p=>p.raw_payload?.purchase_type!=="telegram_later");
+     if(!hasAnotherCourse){
        const {error:e}=await admin.from("enrollments").update({status:"refunded",updated_at:new Date().toISOString()}).eq("user_id",payment.user_id).eq("course_id",payment.course_id);
        if(e)throw e;
      }
