@@ -1,0 +1,14 @@
+/* Seção Sobre mim | Legion Academy */
+.legion-about-section{max-width:1200px;margin:72px auto;padding:0 22px;scroll-margin-top:100px}
+.legion-about-card{display:grid;grid-template-columns:minmax(270px,.75fr) minmax(0,1.5fr);gap:42px;align-items:center;padding:38px;background:radial-gradient(circle at 100% 0%,#294437 0%,transparent 48%),linear-gradient(135deg,#102b22,#14372b);border:1px solid rgba(206,171,107,.53);border-radius:22px;box-shadow:0 18px 48px rgba(16,38,29,.17);color:#f7f2e8}
+.legion-about-portrait{margin:0;min-height:480px;height:100%;border-radius:16px;overflow:hidden;border:2px solid #c9a66b;background:linear-gradient(145deg,#456359,#183b30);position:relative}
+.legion-about-portrait img{display:block;width:100%;height:100%;min-height:480px;object-fit:cover;object-position:center 20%}
+.legion-about-copy{min-width:0}
+.legion-about-eyebrow{color:#e5c587;font-size:12px;letter-spacing:.2em;font-weight:700;text-transform:uppercase}
+.legion-about-copy h2{color:#fff4db;margin:12px 0 10px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,57px);line-height:1.13;font-weight:600}
+.legion-about-subtitle{font-family:"Playfair Display",Georgia,serif;color:#edcf93;font-style:italic;font-size:clamp(16px,1.7vw,21px);margin:0}
+.legion-about-rule{display:block;width:90px;height:2px;background:#d7b273;margin:22px 0 23px}
+.legion-about-copy p:not(.legion-about-subtitle){margin:0 0 14px;color:#f4f0e7;font-size:15px;line-height:1.75}
+.legion-about-copy p:last-child{margin-bottom:0}
+@media(max-width:850px){.legion-about-section{margin:48px auto;padding:0 16px}.legion-about-card{grid-template-columns:1fr;gap:25px;padding:22px}.legion-about-portrait{min-height:0;max-height:520px}.legion-about-portrait img{height:480px;min-height:0;object-position:center 27%}.legion-about-copy h2{font-size:38px}}
+@media(max-width:500px){.legion-about-portrait img{height:370px}.legion-about-card{padding:16px}.legion-about-copy h2{font-size:34px}.legion-about-copy p:not(.legion-about-subtitle){font-size:14px}}
