@@ -29,6 +29,7 @@
     .student-telegram-offer-copy p{margin:0;color:#ffe8df;font-size:12px;line-height:1.75}
     .student-telegram-offer-price{display:block;color:#ffe1a8;font-size:18px;font-weight:800;margin-top:10px}
     .student-telegram-offer-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 18px;min-height:46px;border-radius:9px;background:#ecd09a;color:#46221c;text-decoration:none;font-weight:800;font-size:13px;text-align:center}
+    .student-telegram-offer-button:disabled{opacity:.7;cursor:wait}
     .student-telegram-offer-button:hover,.student-telegram-offer-button:focus-visible{background:#fff0c6;color:#46221c}
     @media(max-width:650px){.student-telegram-offer{padding:22px 18px}.student-telegram-offer-button{width:100%}}
     .student-telegram-access[hidden]{display:none!important}
@@ -148,9 +149,9 @@
         <h2>Consultoria vitalícia pelo Telegram</h2>
         <p>Tire dúvidas, receba orientações e converse com pessoas que têm o mesmo objetivo de preparação para a Legião Francesa.</p>
         <strong class="student-telegram-offer-price"><span id="telegramLaterPrice">—</span> <span style="font-size:11px;font-weight:500;color:#ffe8df">• pagamento único</span></strong>
-        <small style="display:block;margin-top:6px;color:#ffdfd2;font-size:10px">Solicite pelo formulário de contato. Nossa equipe orientará sobre a compra do adicional.</small>
+        <small style="display:block;margin-top:6px;color:#ffdfd2;font-size:10px">Pagamento seguro pelo Mercado Pago. O acesso será liberado somente após a confirmação.</small>
       </div>
-      <a class="student-telegram-offer-button" href="contato.html?assunto=Consultoria%20pelo%20Telegram" aria-label="Solicitar informações para adquirir consultoria pelo Telegram">Solicitar compra <span aria-hidden="true">↗</span></a>
+      <button class="student-telegram-offer-button" id="buyTelegramLater" type="button" aria-label="Comprar consultoria pelo Telegram no Mercado Pago">Comprar pelo Mercado Pago <span aria-hidden="true">↗</span></button>
     </section>
 
     <!-- CURSOS / MÓDULOS / AULAS -->
@@ -173,7 +174,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script src="js/config.js"></script>
-  <script src="js/aluno.js?v=6"></script>
+  <script src="js/payment-environment.js?v=1"></script>
+  <script src="js/aluno.js?v=8"></script>
   <script src="js/home-hero-background.js?v=2"></script>
 
 </body>
