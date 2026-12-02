@@ -345,6 +345,11 @@ async function renderCourse(course, userId) {
     }
   }
 
+  const completedCount = completedLessonIds.size;
+  const progressPercent = totalLessons > 0
+    ? Math.min(100, Math.round((completedCount / totalLessons) * 100))
+    : 0;
+
   /* =====================================
      CARD DO CURSO
   ===================================== */
@@ -559,6 +564,24 @@ async function renderCourse(course, userId) {
 
 
     <div class="student-course-content">
+
+      <section class="student-course-progress" aria-label="Progresso do curso">
+        <div class="student-course-progress-header">
+          <div>
+            <span class="premium-eyebrow">SEU PROGRESSO</span>
+            <p>${completedCount} de ${totalLessons} aulas concluídas</p>
+          </div>
+          <strong>${progressPercent}%</strong>
+        </div>
+        <div class="student-course-progress-track"
+             role="progressbar"
+             aria-label="Conclusão do curso"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="${progressPercent}">
+          <span class="student-course-progress-fill" style="width:${progressPercent}%"></span>
+        </div>
+      </section>
 
       <div class="student-course-content-head">
 
