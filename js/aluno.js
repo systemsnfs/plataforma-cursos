@@ -328,6 +328,23 @@ async function renderCourse(course) {
   });
 
 
+  // Status individual: só aulas abertas pelo próprio aluno são concluídas.
+  const lessonIds = orderedModules.flatMap(module => module.lessons.map(lesson => lesson.id));
+  const completedLessonIds = new Set();
+  if (lessonIds.length) {
+    const { data: progress, error: progressError } = await sb
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", (await sb.auth.getUser()).data.user?.id)
+      .eq("completed", true)
+      .in("lesson_id", lessonIds);
+    if (progressError) {
+      console.warn("Não foi possível carregar o progresso das aulas:", progressError);
+    } else {
+      (progress || []).forEach(item => completedLessonIds.add(item.lesson_id));
+    }
+  }
+
   /* =====================================
      CARD DO CURSO
   ===================================== */
@@ -360,7 +377,7 @@ async function renderCourse(course) {
                 href="aula.html?id=${encodeURIComponent(
                   lesson.id
                 )}"
-                class="student-lesson"
+                class="student-lesson${completedLessonIds.has(lesson.id) ? " is-completed" : ""}"
               >
 
                 <div class="student-lesson-number">
@@ -379,8 +396,8 @@ async function renderCourse(course) {
                   ${lesson.description?.trim()
                     ? `<p class="legion-student-lesson-description">${escapeHtml(lesson.description.trim())}</p>`
                     : ""}
-                  <small>
-                    Aula disponível
+                  <small class="${completedLessonIds.has(lesson.id) ? "lesson-completed-status" : ""}">
+                    ${completedLessonIds.has(lesson.id) ? "✓ Aula concluída" : "Aula disponível"}
                   </small>
 
                 </div>
