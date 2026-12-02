@@ -603,6 +603,31 @@ ${
     ></div>
 
   `;
+  // Ao abrir uma aula publicada com matrícula ativa, salva a conclusão.
+  // Não registra novamente caso ela já esteja concluída, preservando a primeira data.
+  try {
+    const { data: previousProgress, error: readError } = await sb2
+      .from("lesson_progress")
+      .select("completed")
+      .eq("user_id", user.id)
+      .eq("lesson_id", lesson.id)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (!previousProgress?.completed) {
+      const now = new Date().toISOString();
+      const { error: writeError } = await sb2.from("lesson_progress").upsert({
+        user_id: user.id,
+        lesson_id: lesson.id,
+        completed: true,
+        completed_at: now,
+        updated_at: now
+      }, { onConflict: "user_id,lesson_id" });
+      if (writeError) throw writeError;
+    }
+  } catch (progressError) {
+    console.warn("Não foi possível salvar a conclusão desta aula:", progressError);
+  }
+
   // Exibe nas aulas o mesmo fundo configurado pelo ADM para a área do aluno.
   void applyLessonBannerBackground();
   await initLessonDiscussion(lesson.id);
