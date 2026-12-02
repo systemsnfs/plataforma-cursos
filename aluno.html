@@ -20,6 +20,10 @@
     .student-contact-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #bda36d;border-radius:9px;padding:10px 15px;color:#f6e5bc;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;transition:background .2s,color .2s}
     .student-contact-link:hover,.student-contact-link:focus-visible{background:#c7a96d;color:#14291e}
     @media(max-width:650px){.student-contact-link{padding:9px 11px;font-size:11px}}
+    /* Status de conclusão na listagem de aulas */
+    .legion-student .student-lesson.is-completed .lesson-completed-status{color:#267344!important;font-weight:800}
+    .legion-student .student-lesson.is-completed .student-lesson-number{background:#c9e5ce!important;color:#205a37!important}
+    .legion-student .student-lesson.is-completed .student-lesson-open{color:#267344!important}
     .student-telegram-offer[hidden]{display:none!important}
     .student-telegram-offer{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 30px;padding:24px 27px;border:1px solid #d69583;border-radius:17px;background:linear-gradient(120deg,#8f2d2d,#a33c3b);color:#fff7f0;box-shadow:0 12px 32px rgba(100,32,32,.15)}
     .student-telegram-offer-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:13px;border:1px solid #e6bc87;background:#702525;color:#ffe1a8}
@@ -174,7 +178,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script src="js/config.js"></script>
-  <script src="js/aluno.js?v=7"></script>
+  <script src="js/aluno.js?v=8"></script>
   <script src="js/home-hero-background.js?v=2"></script>
 
 </body>
