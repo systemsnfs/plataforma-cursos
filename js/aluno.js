@@ -208,7 +208,7 @@ if (studentAvatar) {
     if (!course) continue;
 
 
-    await renderCourse(course);
+    await renderCourse(course, user.id);
 
   }
 
@@ -252,7 +252,7 @@ async function applySharedCourseBackground() {
    RENDERIZAR CURSO
 ===================================== */
 
-async function renderCourse(course) {
+async function renderCourse(course, userId) {
 
   const {
     data: modules,
@@ -335,7 +335,7 @@ async function renderCourse(course) {
     const { data: progress, error: progressError } = await sb
       .from("lesson_progress")
       .select("lesson_id")
-      .eq("user_id", (await sb.auth.getUser()).data.user?.id)
+      .eq("user_id", userId)
       .eq("completed", true)
       .in("lesson_id", lessonIds);
     if (progressError) {
