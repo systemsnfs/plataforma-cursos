@@ -105,13 +105,13 @@
 
 /* Cartões de alunos: mesma linguagem visual dos usuários cadastrados.
    Escopo exclusivo da página Alunos; preserva todas as ações existentes. */
-.admin-premium.admin-single-page .students-panel #students.premium-student-list {
+.admin-premium.admin-single-page .legion-users-content #students.premium-student-list {
   display: flex;
   flex-direction: column;
   gap: 9px;
   padding: 0;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified {
   background: #fffdf8 !important;
   color: #28412f !important;
   border: 1px solid #ddd1b8 !important;
@@ -122,76 +122,89 @@
   min-width: 0;
   transition: border-color .2s, box-shadow .2s;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified:hover {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified:hover {
   border-color: #b79a64 !important;
   box-shadow: 0 5px 18px rgba(15,32,22,.08) !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-main {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-main {
   align-items: flex-start !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-avatar {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-avatar {
   background: #f3e7c5 !important;
   border: 1px solid #decda8 !important;
   color: #654b2a !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-info > strong,
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .legion-student-email {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-info > strong,
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .legion-student-email {
   color: #28412f !important;
   -webkit-text-fill-color: #28412f !important;
   overflow-wrap: anywhere;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-info > strong {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-info > strong {
   font-size: 13px !important;
   font-weight: 700;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .legion-student-email {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .legion-student-email {
   color: #667468 !important;
   -webkit-text-fill-color: #667468 !important;
   font-size: 11px !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-status {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-status {
   font-size: 11px !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .legion-student-access-label {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .legion-student-access-label {
   color: #806438 !important;
   -webkit-text-fill-color: #806438 !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .legion-student-course-tag {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .legion-student-course-tag {
   background: #e6eddb !important;
   color: #315239 !important;
   border: 1px solid #c9d9bf !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .legion-student-no-access {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .legion-student-no-access {
   color: #667468 !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-actions .student-status-btn {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-actions .student-status-btn {
   background: #f7f0df !important;
   border: 1px solid #b79a64 !important;
   color: #365039 !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-actions .student-access-btn {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-actions .student-access-btn {
   background: #e6eddb !important;
   border: 1px solid #7e996e !important;
   color: #315239 !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-actions .student-delete-btn {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-actions .student-delete-btn {
   background: #fcf4f0 !important;
   border: 1px solid #aa6d63 !important;
   color: #953f35 !important;
 }
-.admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-actions .btn:hover {
+.admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-actions .btn:hover {
   filter: brightness(.95);
 }
 @media (max-width: 780px) {
-  .admin-premium.admin-single-page .students-panel #students .legion-student-unified {
+  .admin-premium.admin-single-page .legion-users-content #students .legion-student-unified {
     padding: 16px !important;
   }
-  .admin-premium.admin-single-page .students-panel #students .legion-student-unified .student-actions {
+  .admin-premium.admin-single-page .legion-users-content #students .legion-student-unified .student-actions {
     width: 100% !important;
     justify-content: flex-start !important;
     flex-wrap: wrap !important;
   }
 }
+
+/* Painel unificado: uma lista por vez, mantendo cartões e ações existentes */
+.legion-people-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:19px 0 12px;border-bottom:1px solid #d8c9aa;padding-bottom:13px}
+.legion-people-tabs button{cursor:pointer;border:1px solid #c5b89a;border-radius:10px;background:#f6f2e8;color:#385441;font:700 13px "DM Sans",sans-serif;padding:11px 17px}
+.legion-people-tabs button[aria-selected="true"]{background:#294b35;color:#fff9ed;border-color:#294b35}
+.legion-people-tabs button:focus-visible{outline:3px solid #bfa16b;outline-offset:2px}
+.legion-people-tabs span{font-weight:600;opacity:.85}
+#legionStudentsPanel[hidden],#legionAdminsPanel[hidden]{display:none!important}
+.legion-people-description{font-size:12px!important;color:#506750!important;line-height:1.6;margin:8px 0 15px!important}
+.legion-users-content .legion-students-unified{display:flex;flex-direction:column;gap:10px;padding:0}
+.legion-users-content .legion-students-unified .premium-student-card{background:#fffdf8!important;color:#28412f!important;border:1px solid #ddd1b8!important;border-radius:11px!important;padding:18px!important}
+.legion-users-content .legion-students-unified .student-actions .student-promote-btn{border:1px solid #8b9b7f!important;background:#e8eedd!important;color:#2f4d37!important;font-weight:700}
+@media(max-width:750px){.legion-users-content .legion-students-unified .premium-student-card{padding:14px!important}.legion-users-content .legion-students-unified .student-actions{flex-wrap:wrap!important;gap:8px!important}}
