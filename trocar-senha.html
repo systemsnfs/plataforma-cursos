@@ -18,14 +18,15 @@
 <body class="legion-password-page">
   <main id="passwordChangePage" class="legion-password-card" hidden>
     <p style="font-size:12px;letter-spacing:2px;font-weight:700;color:#6d592f">◇ LEGION ACADEMY</p>
-    <h1>Proteja sua conta</h1>
-    <p>Você entrou com uma senha provisória. Para continuar para suas aulas, crie uma senha pessoal que somente você conheça.</p>
+    <h1>Crie sua senha pessoal</h1>
+    <p>Este é seu primeiro acesso com uma senha provisória. Para proteger sua conta, escolha uma nova senha antes de começar suas aulas.</p>
     <form id="passwordChangeForm">
-      <label for="newPassword">Nova senha (mínimo 12 caracteres)</label>
-      <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <label for="newPassword">Nova senha</label>
+      <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Mínimo de 12 caracteres" required>
       <label for="confirmPassword">Confirme sua nova senha</label>
-      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-      <button type="submit" id="passwordChangeSubmit">Salvar nova senha e continuar</button>
+      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Digite a senha novamente" required>
+      <p style="font-size:13px;color:#4b6352;margin:18px 0 0;padding:12px;border-radius:9px;background:#eef3e9">Após salvar, você será direcionado automaticamente para suas aulas.</p>
+      <button type="submit" id="passwordChangeSubmit">Salvar senha e acessar meu curso →</button>
     </form>
     <p id="passwordChangeMessage" role="status" aria-live="polite"></p>
     <p style="font-size:12px;color:#5d695e">Não é necessário comprar o curso novamente.</p>
