@@ -26,6 +26,11 @@ async function initLesson() {
     return;
   }
 
+  if (user.app_metadata?.legion_force_password_change === true) {
+    location.replace("trocar-senha.html");
+    return;
+  }
+
 
   const lessonId = (
     new URLSearchParams(
