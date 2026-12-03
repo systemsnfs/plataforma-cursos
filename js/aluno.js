@@ -111,7 +111,7 @@ if (studentAvatar) {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (session?.access_token) {
-      const res = await fetch(SUPABASE_URL + "/functions/v1/claim-purchases", {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/claim-purchases-prod", {
         method: "POST",
         headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
         body: "{}"
