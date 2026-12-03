@@ -15,7 +15,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/tema-militar-admin.css?v=7">
-  <link rel="stylesheet" href="css/admin-users.css?v=6">
+  <link rel="stylesheet" href="css/admin-users.css?v=7">
 </head>
 
 
@@ -124,16 +124,16 @@
       <section class="dashboard-heading">
         <div>
           <span class="premium-eyebrow">PAINEL ADMINISTRATIVO</span>
-          <h1>Alunos</h1>
-          <p>Gerencie alunos, acessos e permissões em uma página exclusiva.</p>
+          <h1>Alunos e administradores</h1>
+          <p>Gerencie pessoas, cursos e permissões em uma única página.</p>
         </div>
       </section>
 
       <section class="legion-user-manager" id="adminUsersSection" hidden aria-labelledby="adminUsersHeading">
         <div class="legion-users-intro">
           <div><span class="premium-eyebrow">CONTAS E PERMISSÕES</span>
-            <h2 id="adminUsersHeading">Usuários e administradores</h2>
-            <p>Convide usuários, defina administradores e libere cursos individualmente pelo botão Dar / editar acessos.</p>
+            <h2 id="adminUsersHeading">Gerenciamento de pessoas</h2>
+            <p>Cadastre usuários e consulte alunos e administradores em listas separadas, sem duplicação.</p>
           </div>
         </div>
         <div class="legion-users-content">
@@ -153,51 +153,22 @@
             </div>
           </form>
           <div class="legion-users-list-title">
-            <h3>Usuários cadastrados</h3>
+            <h3>Contas cadastradas</h3>
             <button id="adminUsersRefresh" type="button">↻ Atualizar lista</button>
           </div>
-          <div id="adminUsersStatus" class="legion-users-status" role="status" aria-live="polite">Carregando usuários...</div>
-          <div id="adminUsersList" class="legion-users-list"></div>
-        </div>
-      </section>
-
-      <section class="admin-main-grid">
-        <div
-          class="premium-panel students-panel"
-          id="alunos"
-        >
-
-          <div class="premium-panel-header">
-
-            <div>
-
-              <span class="premium-eyebrow">
-                USUÁRIOS
-              </span>
-
-              <h2>
-                Alunos
-              </h2>
-
-              <p>
-                Consulte os cursos liberados e o acesso à consultoria do Telegram de cada aluno.
-              </p>
-
-            </div>
-
-
-            <div class="panel-icon">
-              ♙
-            </div>
-
+          <div class="legion-people-tabs" role="tablist" aria-label="Tipo de usuário">
+            <button type="button" id="legionStudentsTab" role="tab" aria-controls="legionStudentsPanel" aria-selected="true">Alunos <span id="legionStudentCount"></span></button>
+            <button type="button" id="legionAdminsTab" role="tab" aria-controls="legionAdminsPanel" aria-selected="false">Administradores <span id="legionAdminCount"></span></button>
           </div>
-
-
-          <div
-            id="students"
-            class="premium-student-list"
-          ></div>
-
+          <div id="adminUsersStatus" class="legion-users-status" role="status" aria-live="polite">Carregando usuários...</div>
+          <div id="legionStudentsPanel" role="tabpanel" aria-labelledby="legionStudentsTab">
+            <p class="legion-people-description">Consulte cursos, Telegram e gerencie os acessos de cada aluno.</p>
+            <div id="students" class="premium-student-list legion-students-unified"></div>
+          </div>
+          <div id="legionAdminsPanel" role="tabpanel" aria-labelledby="legionAdminsTab" hidden>
+            <p class="legion-people-description">Contas com permissões administrativas. Altere permissões com cuidado.</p>
+            <div id="adminUsersList" class="legion-users-list"></div>
+          </div>
         </div>
       </section>
 
@@ -218,8 +189,8 @@
 
 <script src="js/config.js"></script>
 
-<script src="js/admin.js?v=10"></script>
-<script src="js/admin-users.js?v=5"></script>
+<script src="js/admin.js?v=11"></script>
+<script src="js/admin-users.js?v=6"></script>
 
 </body>
 </html>
