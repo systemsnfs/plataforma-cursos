@@ -500,6 +500,14 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
                 Acessos
               </button>
 
+              ${document.getElementById("legionStudentsPanel") ? `
+                <button
+                  type="button"
+                  class="btn student-promote-btn"
+                  onclick="legionPromoteStudent('${student.id}', '${escapeHtml(name).replace(/'/g, '&#39;')}')"
+                  title="Transformar esta conta em administrador"
+                >Tornar ADM</button>` : ""}
+
               <button
                 type="button"
                 class="btn student-delete-btn"
@@ -1842,4 +1850,6 @@ function escapeHtml(value) {
 }
 
 
+// Permite atualizar a lista de cursos/Telegram após ações do gerenciador unificado.
+window.legionRefreshStudents = load;
 init();
