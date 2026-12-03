@@ -290,7 +290,9 @@ if (registerForm) {
     if (error) {
 
       const detail = String(error.message || "");
-      if (/LEGION_PURCHASE_REQUIRED|database error saving new user/i.test(detail)) {
+      if (/user already registered|email already registered|already exists/i.test(detail)) {
+        message.textContent = "Este e-mail já possui cadastro. Entre na sua conta ou use 'Esqueci minha senha' na página de login. Não é necessário criar outra conta.";
+      } else if (/LEGION_PURCHASE_REQUIRED|database error saving new user/i.test(detail)) {
         message.textContent = "O cadastro é exclusivo para quem já comprou um curso e teve o pagamento aprovado. Utilize o mesmo e-mail informado na compra. Se você recebeu um convite, abra o link enviado por e-mail.";
       } else {
         message.textContent = detail || "Não foi possível criar sua conta.";
@@ -301,6 +303,15 @@ if (registerForm) {
     }
 
 
+    // O Supabase pode retornar um usuário ofuscado quando o e-mail já
+    // está cadastrado e a confirmação por e-mail está habilitada.
+    // Nunca apresentar esse retorno como uma conta nova.
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      message.textContent =
+        "Não foi criado um novo cadastro com esse e-mail. Se você já possui conta, entre com sua senha ou use 'Esqueci minha senha' na página de login.";
+      return;
+    }
+
     if (data.session) {
       await activatePurchases();
       location.href = "aluno.html";
@@ -308,7 +319,7 @@ if (registerForm) {
     }
 
     message.textContent =
-      "Conta criada. Confirme seu e-mail e faça login para liberar o curso após a aprovação do pagamento.";
+      "Se o cadastro foi aceito, confira seu e-mail para confirmar a conta. Se você já se cadastrou, entre na sua conta ou recupere a senha. Não crie outra conta.";
 
   });
 
