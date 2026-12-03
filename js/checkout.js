@@ -136,8 +136,8 @@ async function confirmPaidCheckout() {
       if (existingNote) existingNote.hidden = true;
       if (recoveryNote) recoveryNote.hidden = true;
     } else {
-      checkoutMessage.textContent = "Pagamento aprovado. Para definir sua senha diretamente no site, é necessário retornar no mesmo navegador utilizado na compra.";
-      if (paymentInstructions) paymentInstructions.textContent = "A compra está confirmada, mas este navegador não contém o comprovante seguro criado no checkout.";
+      checkoutMessage.textContent = "Pagamento aprovado! Perdeu a aba original? Você pode criar sua conta usando o e-mail informado na compra, sem pagar novamente.";
+      if (paymentInstructions) paymentInstructions.textContent = "Como este navegador não tem o comprovante local da compra, use o cadastro após pagamento e confirme seu e-mail para receber acesso.";
       if (accountForm) accountForm.hidden = true;
       if (existingNote) existingNote.hidden = true;
       if (recoveryNote) recoveryNote.hidden = false;
