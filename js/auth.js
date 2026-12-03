@@ -300,7 +300,7 @@ if (registerForm) {
       if (/user already registered|email already registered|already exists/i.test(detail)) {
         message.textContent = "Este e-mail já possui cadastro. Entre na sua conta ou use 'Esqueci minha senha' na página de login. Não é necessário criar outra conta.";
       } else if (/LEGION_PURCHASE_REQUIRED|database error saving new user/i.test(detail)) {
-        message.textContent = "O cadastro é exclusivo para quem já comprou um curso e teve o pagamento aprovado. Utilize o mesmo e-mail informado na compra. Se você recebeu um convite, abra o link enviado por e-mail.";
+        message.textContent = "Não encontramos uma compra aprovada para este e-mail. Confira se você digitou o mesmo e-mail usado no pagamento. Se ainda não comprou o curso, faça sua inscrição para criar sua conta. Se recebeu um convite de acesso, utilize o link do convite.";
       } else {
         message.textContent = detail || "Não foi possível criar sua conta.";
       }
