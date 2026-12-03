@@ -202,6 +202,13 @@ if (loginForm) {
 
 if (profile.role === "student") {
 
+  // Contas criadas com senha provisória precisam definir uma senha pessoal.
+  // A marcação é controlada pelo Supabase e não por dados editáveis do aluno.
+  if (user.app_metadata?.legion_force_password_change === true) {
+    location.replace("trocar-senha.html");
+    return;
+  }
+
   message.textContent = "Verificando suas compras...";
   await activatePurchases();
 
