@@ -8,6 +8,22 @@
  const list=document.getElementById("adminUsersList");
  const status=document.getElementById("adminUsersStatus");
  const refresh=document.getElementById("adminUsersRefresh");
+ const studentsTab=document.getElementById("legionStudentsTab");
+ const adminsTab=document.getElementById("legionAdminsTab");
+ const studentsPanel=document.getElementById("legionStudentsPanel");
+ const adminsPanel=document.getElementById("legionAdminsPanel");
+ const studentCount=document.getElementById("legionStudentCount");
+ const adminCount=document.getElementById("legionAdminCount");
+ function chooseTab(type){
+   const showStudents=type!=="admin";
+   studentsPanel.hidden=!showStudents;
+   adminsPanel.hidden=showStudents;
+   studentsTab.setAttribute("aria-selected",String(showStudents));
+   adminsTab.setAttribute("aria-selected",String(!showStudents));
+ }
+ studentsTab.addEventListener("click",()=>chooseTab("student"));
+ adminsTab.addEventListener("click",()=>chooseTab("admin"));
+ chooseTab("student");
  let selfId=null,busy=false;
  const resentRecently=new Set();
  function show(text,error=false){status.textContent=text;status.classList.toggle("error",error)}
@@ -26,7 +42,7 @@
    return data;
  }
  function render(items,partial){
-   if(!items.length){list.innerHTML='<p class="legion-users-empty">Nenhum usuário encontrado.</p>';return;}
+   if(!items.length){list.innerHTML='<p class="legion-users-empty">Nenhum administrador encontrado.</p>';return;}
    list.innerHTML=items.map(u=>{
      const own=u.id===selfId;
      const isAdmin=u.role==="admin";
@@ -131,8 +147,16 @@
    show(message||"Carregando usuários...");
    try{
      const data=await request({action:"list"});
-     render(data.users||[],data.partial);
-     if(!data.partial)show(message||(data.users?.length||0)+" usuário(s) cadastrado(s).");
+     const people=data.users||[];
+     const administrators=people.filter(person=>person.role==="admin");
+     const students=people.filter(person=>person.role==="student");
+     studentCount.textContent="("+students.length+")";
+     adminCount.textContent="("+administrators.length+")";
+     // Alunos usam a lista detalhada existente: cursos, Telegram, ativação e exclusão.
+     // Esta segunda lista mostra apenas administradores, sem repetir as contas.
+     render(administrators,data.partial);
+     if(typeof window.legionRefreshStudents==="function")await window.legionRefreshStudents();
+     if(!data.partial)show(message||students.length+" aluno(s) e "+administrators.length+" administrador(es).");
    }catch(error){show(error.message,true)}
  }
  async function init(){
@@ -160,6 +184,17 @@
    }catch(error){show(error.message,true)}
    finally{toggleBusy(false)}
  });
+ window.legionPromoteStudent=async function(studentId,studentName){
+   if(busy)return;
+   if(!confirm('Conceder acesso total ao painel ADM para "'+studentName+'"?'))return;
+   toggleBusy(true);show("Atualizando permissões...");
+   try{
+     const result=await request({action:"set-role",user_id:studentId,role:"admin"});
+     await load(result.message);
+     chooseTab("admin");
+   }catch(error){show(error.message,true)}
+   finally{toggleBusy(false)}
+ };
  refresh.addEventListener("click",()=>{if(!busy)load()});
  init().catch(error=>show("Não foi possível carregar a área de usuários: "+error.message,true));
 })();
