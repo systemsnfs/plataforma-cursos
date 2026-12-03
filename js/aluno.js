@@ -29,6 +29,11 @@ async function init() {
     return;
   }
 
+  if (user.app_metadata?.legion_force_password_change === true) {
+    location.replace("trocar-senha.html");
+    return;
+  }
+
 
   /* =====================================
      PERFIL DO ALUNO
