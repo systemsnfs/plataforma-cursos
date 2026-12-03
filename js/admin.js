@@ -504,7 +504,7 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
                 <button
                   type="button"
                   class="btn student-promote-btn"
-                  onclick="legionPromoteStudent('${student.id}', '${escapeHtml(name).replace(/'/g, '&#39;')}')"
+                  onclick="legionPromoteStudent('${student.id}')"
                   title="Transformar esta conta em administrador"
                 >Tornar ADM</button>` : ""}
 
