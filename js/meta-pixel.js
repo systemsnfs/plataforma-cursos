@@ -31,6 +31,13 @@
       observer.observe(offer);
     }
   }
+  // Track explicit navigation to the public course checkout, without form data.
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!link || event.defaultPrevented) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin === location.origin && url.pathname === "/checkout.html") track("InitiateCheckout");
+  });
   const panel = document.createElement("section");
   panel.setAttribute("aria-label", "Preferências de cookies de publicidade");
   panel.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;z-index:9999;background:#14281e;color:#fff;border:1px solid #b89a60;border-radius:12px;padding:16px;font:14px/1.5 Arial,sans-serif;box-shadow:0 4px 20px #0005";
