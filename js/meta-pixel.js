@@ -18,8 +18,8 @@
     s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)
     }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     loaded = true;
-    window.fbq("set", "autoConfig", false, "1695098402310524");
-    window.fbq("init", "1695098402310524");
+    window.fbq("set", "autoConfig", false, "29523086377319017");
+    window.fbq("init", "29523086377319017");
     track("PageView");
     const offer = document.getElementById("curso");
     if (offer && "IntersectionObserver" in window) {
