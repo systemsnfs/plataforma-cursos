@@ -36,7 +36,14 @@
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!link || event.defaultPrevented) return;
     const url = new URL(link.href, location.href);
-    if (url.origin === location.origin && url.pathname === "/checkout.html") track("InitiateCheckout");
+    if (url.origin !== location.origin || url.pathname !== "/checkout.html") return;
+    if (choice !== "yes" || !loaded || typeof window.fbq !== "function") return;
+    track("InitiateCheckout");
+    // Give the browser time to dispatch the event before same-tab navigation.
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && (!link.target || link.target === "_self") && !link.hasAttribute("download")) {
+      event.preventDefault();
+      window.setTimeout(() => location.assign(url.href), 350);
+    }
   });
   const panel = document.createElement("section");
   panel.setAttribute("aria-label", "Preferências de cookies de publicidade");
