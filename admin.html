@@ -149,6 +149,21 @@
         <div id="stats" class="cards premium-stats"></div>
       </section>
 
+      <!-- VISITAS PÚBLICAS: não afeta pagamentos nem autenticação -->
+      <section id="legionVisits" class="premium-stats-section" aria-label="Visitas do site" style="margin:25px 0 30px">
+        <div style="margin-bottom:13px">
+          <span class="premium-eyebrow">TRÁFEGO DO SITE</span>
+          <h2 style="font-family:'Playfair Display',serif;font-size:23px;margin:7px 0;color:#fff9ed">Visitas à Legion Academy</h2>
+        </div>
+        <div class="cards premium-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px">
+          <article class="premium-stat-card"><div class="stat-content"><span class="stat-label">Hoje</span><strong class="stat-number" id="legionVisitToday">—</strong><small>Sessões iniciadas hoje</small></div></article>
+          <article class="premium-stat-card"><div class="stat-content"><span class="stat-label">Últimos 7 dias</span><strong class="stat-number" id="legionVisitWeek">—</strong><small>Incluindo hoje</small></div></article>
+          <article class="premium-stat-card"><div class="stat-content"><span class="stat-label">Últimos 30 dias</span><strong class="stat-number" id="legionVisitMonth">—</strong><small>Incluindo hoje</small></div></article>
+          <article class="premium-stat-card"><div class="stat-content"><span class="stat-label">Total registrado</span><strong class="stat-number" id="legionVisitTotal">—</strong><small>Desde a ativação</small></div></article>
+        </div>
+        <p id="legionVisitsStatus" style="font-size:12px;line-height:1.6;color:#d3dfd0;margin:13px 0 0">Carregando visitas...</p>
+      </section>
+
       <!-- ACESSO ÀS PÁGINAS -->
       <section class="admin-navigation-cards" aria-label="Áreas de gerenciamento">
         <a class="admin-navigation-card" href="admin-cursos.html?v=20261121">
@@ -201,6 +216,7 @@
 <script src="js/config.js"></script>
 
 <script src="js/admin.js?v=3"></script>
+<script src="js/admin-visits.js?v=1"></script>
 
 </body>
 </html>
