@@ -139,7 +139,7 @@ async function load() {
     telegramOverrides = overridesResult.data || [];
   }
 
-  renderStats(
+  await renderStats(
     coursesResult.data || [],
     studentsResult.data || [],
     enrollmentsResult.data || []
@@ -188,110 +188,60 @@ async function load() {
 }
 
 
-function renderStats(
-  courses,
-  students,
-  enrollments
-) {
-
+async function renderStats(courses, students, enrollments) {
   const stats = $("#stats");
-
   if (!stats) return;
 
-  const activeEnrollments =
-    enrollments.filter(
-      item => item.status === "active"
-    ).length;
-
+  // Nunca apresentar cadastros ou matrículas manuais como vendas reais.
+  // O servidor confirma compras aprovadas em produção, vinculadas a matrículas ativas.
+  let buyers = null;
+  let paidEnrollments = null;
+  try {
+    const { data: { session } } = await adminSb.auth.getSession();
+    if (!session?.access_token) throw new Error("Sessão expirada");
+    const response = await fetch(SUPABASE_URL + "/functions/v1/admin-sales-stats", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": SUPABASE_ANON_KEY
+      }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Consulta indisponível");
+    buyers = Number(result.buyers);
+    paidEnrollments = Number(result.paidEnrollments);
+    if (!Number.isSafeInteger(buyers) || !Number.isSafeInteger(paidEnrollments)) {
+      throw new Error("Resposta inválida");
+    }
+  } catch (error) {
+    console.warn("Indicadores de vendas indisponíveis:", error);
+  }
 
   stats.innerHTML = `
-
     <article class="premium-stat-card">
-
-      <div class="stat-icon">
-        ◫
-      </div>
-
+      <div class="stat-icon">◫</div>
       <div class="stat-content">
-
-        <span class="stat-label">
-          Cursos
-        </span>
-
-        <strong class="stat-number">
-          ${courses.length}
-        </strong>
-
-        <small>
-          ${
-            courses.length === 1
-              ? "Curso cadastrado"
-              : "Cursos cadastrados"
-          }
-        </small>
-
+        <span class="stat-label">Cursos</span>
+        <strong class="stat-number">${courses.length}</strong>
+        <small>${courses.length === 1 ? "Curso cadastrado" : "Cursos cadastrados"}</small>
       </div>
-
     </article>
-
-
     <article class="premium-stat-card">
-
-      <div class="stat-icon">
-        ♙
-      </div>
-
+      <div class="stat-icon">♙</div>
       <div class="stat-content">
-
-        <span class="stat-label">
-          Alunos
-        </span>
-
-        <strong class="stat-number">
-          ${students.length}
-        </strong>
-
-        <small>
-          ${
-            students.length === 1
-              ? "Aluno cadastrado"
-              : "Alunos cadastrados"
-          }
-        </small>
-
+        <span class="stat-label">Alunos compradores</span>
+        <strong class="stat-number">${buyers === null ? "—" : buyers}</strong>
+        <small>${buyers === null ? "Contagem indisponível" : "Compras reais aprovadas"}</small>
       </div>
-
     </article>
-
-
     <article class="premium-stat-card">
-
-      <div class="stat-icon">
-        ◇
-      </div>
-
+      <div class="stat-icon">◇</div>
       <div class="stat-content">
-
-        <span class="stat-label">
-          Matrículas
-        </span>
-
-        <strong class="stat-number">
-          ${activeEnrollments}
-        </strong>
-
-        <small>
-          ${
-            activeEnrollments === 1
-              ? "Acesso ativo"
-              : "Acessos ativos"
-          }
-        </small>
-
+        <span class="stat-label">Matrículas pagas</span>
+        <strong class="stat-number">${paidEnrollments === null ? "—" : paidEnrollments}</strong>
+        <small>${paidEnrollments === null ? "Contagem indisponível" : "Cursos pagos com acesso ativo"}</small>
       </div>
-
     </article>
-
   `;
 }
 
