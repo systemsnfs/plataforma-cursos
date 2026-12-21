@@ -208,3 +208,13 @@
 .legion-users-content .legion-students-unified .premium-student-card{background:#fffdf8!important;color:#28412f!important;border:1px solid #ddd1b8!important;border-radius:11px!important;padding:18px!important}
 .legion-users-content .legion-students-unified .student-actions .student-promote-btn{border:1px solid #8b9b7f!important;background:#e8eedd!important;color:#2f4d37!important;font-weight:700}
 @media(max-width:750px){.legion-users-content .legion-students-unified .premium-student-card{padding:14px!important}.legion-users-content .legion-students-unified .student-actions{flex-wrap:wrap!important;gap:8px!important}}
+
+
+/* Filtros da lista de alunos por acesso efetivo ao Telegram. */
+.legion-telegram-filters{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 17px}
+.legion-telegram-filter{cursor:pointer;background:#fffdf7;border:1px solid #c9b996;color:#2d4d37;padding:10px 15px;border-radius:9px;font:700 12px "DM Sans",sans-serif;transition:background .15s,border-color .15s}
+.legion-telegram-filter[aria-pressed="true"]{background:#294b35;border-color:#294b35;color:#fff9ed}
+.legion-telegram-filter:focus-visible{outline:3px solid #bfa16b;outline-offset:2px}
+.legion-telegram-filter span{font-weight:600;opacity:.85}
+#legionStudentsPanel #students .legion-student-unified[hidden]{display:none!important}
+@media(max-width:550px){.legion-telegram-filters{gap:7px}.legion-telegram-filter{flex:1 1 auto;padding:10px 11px}}
