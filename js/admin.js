@@ -363,7 +363,7 @@ function renderStudents(studentsData, coursesData = [], enrollmentsData = [], pa
 
         return `
 
-          <article class="premium-student-card legion-user-entry legion-student-unified">
+          <article class="premium-student-card legion-user-entry legion-student-unified" data-telegram-access="${telegramApproved ? "yes" : "no"}">
 
             <div class="student-main">
 
