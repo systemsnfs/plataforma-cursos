@@ -15,7 +15,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/tema-militar-admin.css?v=7">
-  <link rel="stylesheet" href="css/admin-users.css?v=7">
+  <link rel="stylesheet" href="css/admin-users.css?v=8">
 </head>
 
 
@@ -163,6 +163,11 @@
           <div id="adminUsersStatus" class="legion-users-status" role="status" aria-live="polite">Carregando usuários...</div>
           <div id="legionStudentsPanel" role="tabpanel" aria-labelledby="legionStudentsTab">
             <p class="legion-people-description">Consulte cursos, Telegram e gerencie os acessos de cada aluno.</p>
+            <div class="legion-telegram-filters" role="group" aria-label="Filtrar alunos pelo acesso ao Telegram">
+              <button type="button" class="legion-telegram-filter is-selected" data-telegram-filter="all" aria-pressed="true">Todos <span id="legionTelegramAllCount"></span></button>
+              <button type="button" class="legion-telegram-filter" data-telegram-filter="yes" aria-pressed="false">✈ Com Telegram <span id="legionTelegramYesCount"></span></button>
+              <button type="button" class="legion-telegram-filter" data-telegram-filter="no" aria-pressed="false">Sem Telegram <span id="legionTelegramNoCount"></span></button>
+            </div>
             <div id="students" class="premium-student-list legion-students-unified"></div>
           </div>
           <div id="legionAdminsPanel" role="tabpanel" aria-labelledby="legionAdminsTab" hidden>
@@ -189,8 +194,8 @@
 
 <script src="js/config.js"></script>
 
-<script src="js/admin.js?v=11"></script>
-<script src="js/admin-users.js?v=6"></script>
+<script src="js/admin.js?v=12"></script>
+<script src="js/admin-users.js?v=7"></script>
 
 </body>
 </html>
