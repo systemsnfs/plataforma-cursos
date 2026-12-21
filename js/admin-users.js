@@ -14,6 +14,48 @@
  const adminsPanel=document.getElementById("legionAdminsPanel");
  const studentCount=document.getElementById("legionStudentCount");
  const adminCount=document.getElementById("legionAdminCount");
+ const studentsList=document.getElementById("students");
+ const telegramButtons=Array.from(section.querySelectorAll("[data-telegram-filter]"));
+ let telegramFilter="all";
+ function applyTelegramFilter(){
+   if(!studentsList)return;
+   const cards=Array.from(studentsList.querySelectorAll(".legion-student-unified[data-telegram-access]"));
+   const yes=cards.filter(card=>card.dataset.telegramAccess==="yes").length;
+   const no=cards.filter(card=>card.dataset.telegramAccess==="no").length;
+   const counts={all:cards.length,yes,no};
+   for(const type of ["all","yes","no"]){
+     const label=document.getElementById("legionTelegram"+({all:"All",yes:"Yes",no:"No"}[type])+"Count");
+     if(label)label.textContent="("+counts[type]+")";
+   }
+   for(const card of cards){
+     card.hidden=telegramFilter!=="all"&&card.dataset.telegramAccess!==telegramFilter;
+   }
+   let empty=studentsList.querySelector("#legionTelegramFilterEmpty");
+   if(telegramFilter==="all"||counts[telegramFilter]>0){
+     empty?.remove();
+   }else if(!empty){
+     empty=document.createElement("p");
+     empty.id="legionTelegramFilterEmpty";
+     empty.className="legion-users-empty";
+     empty.textContent=telegramFilter==="yes"?"Nenhum aluno com acesso ao Telegram.":"Nenhum aluno sem acesso ao Telegram.";
+     studentsList.appendChild(empty);
+   }
+ }
+ for(const button of telegramButtons){
+   button.addEventListener("click",()=>{
+     telegramFilter=button.dataset.telegramFilter;
+     for(const other of telegramButtons){
+       const selected=other===button;
+       other.setAttribute("aria-pressed",String(selected));
+       other.classList.toggle("is-selected",selected);
+     }
+     applyTelegramFilter();
+   });
+ }
+ if(studentsList){
+   new MutationObserver(()=>applyTelegramFilter()).observe(studentsList,{childList:true});
+ }
+
  function chooseTab(type){
    const showStudents=type!=="admin";
    studentsPanel.hidden=!showStudents;
