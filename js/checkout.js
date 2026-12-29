@@ -31,9 +31,52 @@ function brl(value) {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+let appliedCode = "";
+const couponBox = document.createElement("details");
+couponBox.hidden = true;
+couponBox.innerHTML = `<summary style="cursor:pointer;font-weight:600;color:#264832">Tenho um cupom</summary>
+  <div style="display:flex;gap:8px;margin:10px 0">
+    <input aria-label="Código do cupom" autocomplete="off" placeholder="Digite o código" maxlength="32" style="min-width:0;flex:1;padding:12px;border-radius:8px;border:1px solid #b9a16f">
+    <button type="button" style="background:#22402f;color:white;border-radius:8px;border:0;padding:10px 16px;cursor:pointer">Aplicar</button>
+  </div><small role="status" style="display:block;color:#23432f;line-height:1.5"></small>`;
+buyerDetails.prepend(couponBox);
+const couponInput=couponBox.querySelector("input");
+const couponAction=couponBox.querySelector("button");
+const couponInfo=couponBox.querySelector("small");
+function orderTotal(){
+  return Math.round(baseCoursePrice*100)+(telegramAddon.checked?(bundledTelegramCents??0):0)-(appliedCode?1000:0);
+}
+couponInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();couponAction.click();}
+});
+couponAction.addEventListener("click",async()=>{
+  if(appliedCode || couponAction.textContent==="Remover"){
+    appliedCode="";couponInput.value="";couponInput.disabled=false;
+    couponInfo.textContent="";couponAction.textContent="Aplicar";updateCheckoutTotal();return;
+  }
+  const code=couponInput.value.trim();
+  if(!code){couponInfo.textContent="Digite o código.";return;}
+  couponInput.disabled=couponAction.disabled=payButton.disabled=true;
+  couponInfo.textContent="Consultando…";
+  try{
+    const result=await fetch(SUPABASE_URL+"/functions/v1/instagram-course-payment",{
+      method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
+      body:JSON.stringify({course_id:courseId,coupon:code,quote:true})
+    });
+    const data=await result.json();
+    if(!result.ok||data.discount_cents!==1000||data.course_cents!==Math.round(baseCoursePrice*100)-1000){
+      couponInfo.textContent=data.error||"Cupom indisponível.";return;
+    }
+    appliedCode=code;couponAction.textContent="Remover";
+    couponInfo.textContent="R$ 10,00 de desconto no curso. A vaga será confirmada ao avançar para o pagamento, se disponível. Finalize em 30 minutos.";
+    updateCheckoutTotal();
+  }catch{couponInfo.textContent="Não foi possível validar. Tente novamente.";}
+  finally{couponInput.disabled=!!appliedCode;couponAction.disabled=payButton.disabled=false;}
+});
+
 function updateCheckoutTotal() {
   const selected = telegramAddon.checked;
-  const amountCents = Math.round(baseCoursePrice * 100) + (selected ? (bundledTelegramCents ?? 0) : 0);
+  const amountCents = orderTotal();
   // Mostra o mesmo total efetivamente enviado ao checkout do Mercado Pago.
   installmentsPrice.textContent = brl(amountCents / 100);
   const promoDescription = document.getElementById("checkoutPromoDescription");
@@ -270,6 +313,7 @@ async function initCheckout() {
   if(priceBadge) priceBadge.textContent = "+ " + brl(bundledTelegramCents/100);
   updateCheckoutTotal();
   payButton.disabled = false;
+  couponBox.hidden=params.has("pedido")||params.has("retorno");
   showReturn();
   const { data: { user } } = await sb.auth.getUser();
   if (user?.email) buyerEmail.value = user.email;
@@ -277,15 +321,19 @@ async function initCheckout() {
 }
 
 payButton.addEventListener("click", async () => {
+  if(!appliedCode && couponInput.value.trim()){
+    couponBox.open=true;couponInfo.textContent="Aplique o cupom ou apague o código para continuar sem desconto.";couponInput.focus();return;
+  }
   if (!buyerName.reportValidity() || !buyerEmail.reportValidity()) return;
   if(bundledTelegramCents===null){
     checkoutMessage.textContent="Preço do Telegram indisponível. Atualize a página e tente novamente.";
     return;
   }
   payButton.disabled = true;
+  couponAction.disabled=couponInput.disabled=telegramAddon.disabled=true;
   checkoutMessage.textContent = "Preparando o pagamento seguro...";
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/create-payment-prod", {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/" + (appliedCode?"instagram-course-payment":"create-payment-prod"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY },
       body: JSON.stringify({
@@ -293,6 +341,7 @@ payButton.addEventListener("click", async () => {
         name: buyerName.value.trim(),
         email: buyerEmail.value.trim(),
         telegram_addon: telegramAddon.checked,
+        ...(appliedCode?{coupon:appliedCode,expected_total:orderTotal()}:{}),
         expected_telegram_cents: bundledTelegramCents
       })
     });
@@ -310,6 +359,7 @@ payButton.addEventListener("click", async () => {
     checkoutMessage.textContent = "Redirecionando para o Mercado Pago...";
     location.assign(data.checkout_url);
   } catch (error) {
+    couponAction.disabled=telegramAddon.disabled=false;couponInput.disabled=!!appliedCode;
     checkoutMessage.textContent = error.message || "Não foi possível realizar a operação.";
     payButton.disabled = false;
   }
