@@ -66,6 +66,21 @@
     .legion-grade ol { list-style:none; padding:0; margin:12px 0 0; }
     .legion-grade li { display:flex; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid #ffffff30; padding:10px 0; }
     .legion-grade b { font-size:13px; color:#f3d695; white-space:nowrap; }
+    #depoimentos { padding:clamp(46px,6vw,86px) 20px; text-align:center; background:#eae6db; color:#20382b; }
+    #depoimentos h2 { font:700 clamp(32px,4vw,50px)/1.14 "Playfair Display",serif; margin:12px auto 30px; color:#20382b; }
+    #depoimentos .relatos { display:grid; max-width:890px; margin:auto; background:linear-gradient(120deg,#304935,#192e25); border:1px solid #b99b5c; border-radius:22px; box-shadow:0 14px 32px #14251d20; }
+    #depoimentos figure { grid-area:1/1; margin:0; padding:clamp(24px,4vw,48px); display:flex; flex-direction:column; justify-content:center; gap:22px; }
+    #depoimentos figure[hidden] { visibility:hidden; display:flex!important; }
+    #depoimentos blockquote { color:#fffaf0; font:500 clamp(21px,2.3vw,30px)/1.43 "Playfair Display",serif; margin:0; }
+    #depoimentos blockquote::first-letter { color:#e8c477; }
+    #depoimentos figcaption { color:#eed293; font:600 14px "DM Sans",sans-serif; }
+    #depoimentos .relato-nav { display:flex; align-items:center; justify-content:center; gap:12px; margin:22px auto 16px; }
+    #depoimentos button { background:#20382b; color:#fffaf0; border:0; border-radius:25px; min-width:44px; height:44px; padding:0 13px; cursor:pointer; font-size:16px; }
+    #depoimentos button:last-child { font-size:13px; min-width:98px; }
+    #depoimentos button:hover { background:#385a46; }
+    #depoimentos small { display:block; font-size:13px; color:#46594c; }
+    @media(prefers-reduced-motion:no-preference) { #depoimentos figure:not([hidden]) { animation:mostrarRelato .45s ease-out; } }
+    @keyframes mostrarRelato { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:none} }
   </style>
   <script defer src="js/meta-pixel.js?v=4"></script>
 </head>
@@ -711,6 +726,65 @@
 
 </section>
 
+
+<section id="depoimentos" aria-labelledby="depoimentos-titulo" aria-roledescription="carrossel">
+  <span class="home-eyebrow">LEGION ACADEMY</span>
+  <h2 id="depoimentos-titulo">O que dizem nossos alunos</h2>
+  <div class="relatos">
+    <figure>
+      <blockquote>“Parabéns pelos conteúdos! Para mim, que já estou prestes a me apresentar, esse curso está sendo como uma luva. Um verdadeiro pente fino.”</blockquote>
+      <figcaption>Aluno da Legion Academy</figcaption>
+    </figure>
+    <figure hidden>
+      <blockquote>“O curso é muito top, valeu!”</blockquote>
+      <figcaption>Aluno da Legion Academy</figcaption>
+    </figure>
+    <figure hidden>
+      <blockquote>“Curso muito BOM!! Muito bizu, muitas coisas que eu não sabia da L.E. Obrigado, brother!”</blockquote>
+      <figcaption>Aluno da Legion Academy</figcaption>
+    </figure>
+    <figure hidden>
+      <blockquote>“Satisfação, irmão! Vários bizus top. Fé na missão! 👏🏼🙏🏼”</blockquote>
+      <figcaption>Aluno da Legion Academy</figcaption>
+    </figure>
+  </div>
+  <div class="relato-nav">
+    <button type="button" aria-label="Depoimento anterior">←</button>
+    <span>1 / 4</span>
+    <button type="button" aria-label="Próximo depoimento">→</button>
+    <button type="button">Pausar</button>
+  </div>
+  <small>Trechos das discussões do curso, com ajustes de ortografia e pontuação.</small>
+</section>
+<script>
+(() => {
+  const root = document.getElementById('depoimentos');
+  const cards = [...root.querySelectorAll('figure')];
+  const [prev, next, toggle] = root.querySelectorAll('button');
+  const counter = root.querySelector('.relato-nav span');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, timer;
+  function show(delta) {
+    cards[index].hidden = true;
+    index = (index + delta + cards.length) % cards.length;
+    cards[index].hidden = false;
+    counter.textContent = (index + 1) + ' / ' + cards.length;
+  }
+  function run(on) {
+    clearInterval(timer);
+    timer = on ? setInterval(() => {
+      const rect = root.getBoundingClientRect();
+      if (!document.hidden && rect.bottom > 0 && rect.top < innerHeight && !root.querySelector('figure:hover')) show(1);
+    }, 7000) : null;
+    toggle.textContent = on ? 'Pausar' : 'Reproduzir';
+    root.querySelector('.relatos').setAttribute('aria-live', on ? 'off' : 'polite');
+  }
+  prev.onclick = () => { run(false); show(-1); };
+  next.onclick = () => { run(false); show(1); };
+  toggle.onclick = () => run(!timer);
+  run(!reduced.matches);
+})();
+</script>
 
 </main>
 
