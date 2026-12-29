@@ -502,6 +502,60 @@
 
 
 
+<section id="por-dentro" class="home-section home-how" aria-label="Por dentro do curso" hidden>
+  <div class="home-section-heading"><span class="home-eyebrow">LEGION ACADEMY</span><h2>Conheça o curso por dentro</h2></div>
+  <div class="tour-window"><div class="tour-row"></div></div>
+  <div class="tour-controls">
+    <button type="button" aria-label="Imagem anterior">←</button>
+    <button type="button">Pausar</button>
+    <button type="button" aria-label="Próxima imagem">→</button>
+  </div>
+</section>
+<style>
+#por-dentro[hidden]{display:none}
+#por-dentro .tour-window{overflow:hidden;max-width:1400px;margin:auto}
+#por-dentro .tour-row{display:flex;transition:transform .55s ease}
+#por-dentro figure{flex:0 0 calc(100% / 3 - 20px);min-width:0;margin:0 10px;background:#20382b;border:1px solid #bd9c59;border-radius:20px;overflow:hidden;box-sizing:border-box}
+#por-dentro img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#14251d}
+#por-dentro figcaption{color:white;text-align:left;padding:20px;font:600 20px 'Playfair Display',serif}
+#por-dentro figcaption b{display:inline-grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#c5a45f;color:#14251d;font-size:16px;margin-right:12px}
+#por-dentro .tour-controls{display:flex;gap:10px;justify-content:center;margin-top:24px}
+#por-dentro button{background:#20382b;color:white;border:0;border-radius:30px;min-width:46px;height:46px;padding:0 16px;cursor:pointer}
+@media(max-width:900px){#por-dentro figure{flex-basis:calc(100% - 20px)}}
+@media(prefers-reduced-motion:reduce){#por-dentro .tour-row{transition:none}}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('por-dentro'), row=root.querySelector('.tour-row');
+ const [prev,pause,next]=root.querySelectorAll('button');
+ const slides=['Módulos e aulas','Videoaulas','Barra fixa','Materiais de apoio','Discussão da aula','Seu progresso'];
+ const imgs=slides.map((title,i)=>{
+   const card=document.createElement('figure'), img=new Image(), caption=document.createElement('figcaption'),num=document.createElement('b');
+   num.textContent=String(i+1).padStart(2,'0');
+   caption.append(num,title);img.alt='Tela da plataforma — '+title;
+   card.append(img,caption);row.append(card);
+   img.src='images/curso-'+[1,2,6,3,4,5][i]+'.jpg';return img;
+ });
+ const mobile=matchMedia('(max-width:900px)');
+ let index=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
+ function move(step){
+   const count=mobile.matches?1:3, positions=imgs.length-count+1;
+   index=(index+step+positions)%positions;
+   row.style.transform='translateX('+(-index*100/count)+'%)';
+   imgs.forEach((img,i)=>img.parentElement.setAttribute('aria-hidden',String(i<index||i>=index+count)));
+ }
+ function play(on){
+   playing=on;clearInterval(timer);pause.textContent=on?'Pausar':'Reproduzir';
+   if(on)timer=setInterval(()=>{if(!document.hidden&&!(matchMedia('(hover:hover)').matches&&row.matches(':hover')))move(1)},5000);
+ }
+ prev.onclick=()=>{play(false);move(-1)};
+ next.onclick=()=>{play(false);move(1)};
+ pause.onclick=()=>play(!playing);
+ mobile.addEventListener('change',()=>move(0));
+ Promise.all(imgs.map(img=>img.decode())).then(()=>{root.hidden=false;move(0);play(playing)}).catch(()=>{root.hidden=true});
+})();
+</script>
+
 <!-- =========================================
      COMO FUNCIONA
 ========================================= -->
