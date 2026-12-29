@@ -44,6 +44,22 @@
     .home-instagram-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-left: 12px; padding: 9px 14px; border: 1px solid #b89a60; border-radius: 8px; color: #f4e7c5; font: 600 13px/1.2 Arial, sans-serif; text-decoration: none; transition: background .2s, color .2s; }
     .home-instagram-link:hover, .home-instagram-link:focus-visible { background: #b89a60; color: #14281e; }
     @media (max-width: 760px) { .home-footer-brand { justify-content: center; } .home-instagram-link { margin-left: 0; } }
+    .legion-home .home-hero-content h1 { font-size:clamp(32px,4.4vw,60px); line-height:1.08; margin:14px 0; }
+    .home-hero-content .home-hero-description { margin:0 0 14px; line-height:1.5; }
+    .hero-author, .hero-payment { font-size:14px; line-height:1.45; color:#f6e5bf; }
+    .hero-benefits { padding:0; margin:16px 0; list-style:none; font-size:15px; line-height:1.6; }
+    .hero-benefits li::before { content:"✓"; color:#edc980; margin-right:9px; }
+    .hero-price { font-size:17px; }
+    .hero-price strong { font-size:26px; color:#f1d290; }
+    .home-hero-content .home-hero-actions { margin:12px 0; flex-wrap:wrap; }
+    .home-hero-content:has(#homeHeroCourseButton[hidden]) .hero-sale { display:none; }
+    .legion-home #homeHeroCourseButton { background:#176b42!important; color:white!important; padding:12px 14px; height:auto; min-height:48px; text-align:center; }
+    .legion-home #homeHeroCourseButton:hover { background:#115334!important; }
+    @media(max-width:600px) {
+      .legion-home .premium-home-hero { padding-top:26px; }
+      .home-hero-content .home-hero-actions { gap:8px; }
+      .hero-benefits { font-size:14px; margin:12px 0; }
+    }
   </style>
   <script defer src="js/meta-pixel.js?v=4"></script>
 </head>
@@ -121,19 +137,19 @@
     </span>
 
 
-    <h1>
-
-      Sua missão começa com a <span>preparação.</span>
-
-    </h1>
-
+    <h1>Sonha em entrar na <span>Legião Estrangeira Francesa?</span></h1>
 
     <p class="home-hero-description">
-
-      Tudo o que você precisa saber para ingressar na Legião Francesa.
-
+      Prepare-se com quem já viveu essa experiência. Aprenda francês militar, conheça o processo de seleção e descubra como é a rotina de um legionário antes de sair do Brasil.
     </p>
-
+    <div class="hero-author">🎖️ Criado por <strong>Roberto Junior</strong>, brasileiro e ex-integrante da Legião Estrangeira Francesa.</div>
+    <ul class="hero-benefits">
+      <li>Aulas online</li>
+      <li>Francês voltado à rotina militar</li>
+      <li>Orientações sobre o processo de seleção</li>
+      <li class="hero-sale">Pagamento único</li>
+    </ul>
+    <div class="hero-price hero-sale" id="heroPriceLine" hidden>Por apenas <strong id="heroPriceValue"></strong></div>
 
     <div class="home-hero-actions">
 
@@ -142,8 +158,7 @@
         class="home-primary-btn"
         id="homeHeroCourseButton"
       >
-        Conhecer o curso
-        <span>→</span>
+        QUERO COMEÇAR MINHA PREPARAÇÃO
       </a>
 
 
@@ -162,24 +177,7 @@
     </div>
 
 
-    <div class="home-trust">
-
-      <div>
-        <span>✓</span>
-        Acesso online
-      </div>
-
-      <div>
-        <span>✓</span>
-        Estude no seu ritmo
-      </div>
-
-      <div>
-        <span>✓</span>
-        Acesso seguro
-      </div>
-
-    </div>
+    <div class="hero-payment hero-sale">🔒 Pagamento seguro pelo Mercado Pago</div>
 
   </div>
 
@@ -706,6 +704,20 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script defer src="js/site-visits.js?v=1"></script>
+  <script>
+    (() => {
+      const source = document.getElementById('homeCoursePrice');
+      const line = document.getElementById('heroPriceLine');
+      const value = document.getElementById('heroPriceValue');
+      function syncPrice() {
+        const price = source.textContent.trim();
+        line.hidden = !price.startsWith("R$");
+        value.textContent = line.hidden ? '' : price;
+      }
+      new MutationObserver(syncPrice).observe(source, {childList:true, characterData:true, subtree:true});
+      syncPrice();
+    })();
+  </script>
   <script src="js/home-session.js?v=5"></script>
   <script src="js/home-video.js?v=2"></script>
   <script src="js/home-parallax.js?v=1"></script>
