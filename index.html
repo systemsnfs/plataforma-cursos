@@ -528,13 +528,13 @@
 (()=>{
  const root=document.getElementById('por-dentro'), row=root.querySelector('.tour-row');
  const [prev,pause,next]=root.querySelectorAll('button');
- const slides=['Módulos e aulas','Videoaulas','Materiais de apoio','Discussão da aula','Seu progresso'];
+ const slides=['Módulos e aulas','Videoaulas','Barra fixa','Materiais de apoio','Discussão da aula','Seu progresso'];
  const imgs=slides.map((title,i)=>{
    const card=document.createElement('figure'), img=new Image(), caption=document.createElement('figcaption'),num=document.createElement('b');
    num.textContent=String(i+1).padStart(2,'0');
    caption.append(num,title);img.alt='Tela da plataforma — '+title;
    card.append(img,caption);row.append(card);
-   img.src='images/curso-'+(i+1)+'.jpg';return img;
+   img.src='images/curso-'+[1,2,6,3,4,5][i]+'.jpg';return img;
  });
  const mobile=matchMedia('(max-width:900px)');
  let index=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
